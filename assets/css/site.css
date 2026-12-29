@@ -217,3 +217,73 @@ a.card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,.3); 
   flex: none;
 }
 .arrow-link:hover .circle { transform: translateX(4px); }
+
+/* ------------------------------------------------- atlas browsing pages */
+.page-head { padding: 72px 0 36px; border-bottom: 1px solid var(--line-soft); }
+.page-head h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); margin-top: 14px; max-width: 20ch; }
+.page-head .lead { margin-top: 18px; }
+.page-head .stat { display: flex; gap: 34px; margin-top: 30px; flex-wrap: wrap; }
+.page-head .stat div { display: flex; flex-direction: column; gap: 3px; }
+.page-head .stat b { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
+.page-head .stat span { font-size: .72rem; letter-spacing: .13em; text-transform: uppercase; color: var(--muted-2); }
+
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 30px; }
+.chip {
+  font-size: .78rem; font-weight: 600; padding: 7px 15px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--muted); background: none; cursor: pointer;
+  transition: all .16s var(--ease); white-space: nowrap;
+}
+.chip:hover { color: #fff; border-color: rgba(255,255,255,.3); }
+.chip[aria-pressed="true"] { background: #fff; color: #0a0d15; border-color: #fff; }
+.section.light .chip { border-color: rgba(0,0,0,.16); color: #4b5361; }
+.section.light .chip:hover { color: #10131b; border-color: rgba(0,0,0,.4); }
+.section.light .chip[aria-pressed="true"] { background: #10131b; color: #fff; border-color: #10131b; }
+
+.items { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+.item {
+  border: 1px solid var(--line); border-radius: 13px; padding: 18px 19px 16px;
+  background: var(--surface); display: flex; flex-direction: column; gap: 10px;
+}
+.section.light .item { background: #fff; border-color: rgba(0,0,0,.12); }
+.item .top { display: flex; align-items: flex-start; gap: 11px; }
+.item .swatch { width: 13px; height: 13px; border-radius: 4px; flex: none; margin-top: 4px; }
+.item h3 { font-size: 1.02rem; flex: 1; }
+.item .code {
+  font-size: .7rem; font-weight: 700; letter-spacing: .09em; color: var(--muted-2);
+  border: 1px solid var(--line); border-radius: 5px; padding: 3px 7px; white-space: nowrap;
+}
+.section.light .item .code { border-color: rgba(0,0,0,.16); color: #6a7382; }
+.item p { font-size: .9rem; color: var(--muted); }
+.section.light .item p { color: #4b5361; }
+.item dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: .82rem; }
+.item dt { color: var(--muted-2); white-space: nowrap; }
+.item dd { margin: 0; color: var(--muted); }
+.section.light .item dd { color: #4b5361; }
+.item .open { margin-top: auto; padding-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.open-link {
+  display: inline-flex; align-items: center; gap: 7px; font-size: .78rem; font-weight: 700;
+  letter-spacing: .07em; text-transform: uppercase; color: var(--accent);
+}
+.open-link:hover { text-decoration: underline; }
+.side-link {
+  font-size: .72rem; font-weight: 700; color: var(--muted-2);
+  border: 1px solid var(--line); border-radius: 5px; padding: 3px 8px;
+}
+.side-link:hover { color: #fff; border-color: rgba(255,255,255,.35); }
+.section.light .side-link { border-color: rgba(0,0,0,.16); }
+.section.light .side-link:hover { color: #10131b; border-color: rgba(0,0,0,.45); }
+
+.note {
+  font-size: .85rem; color: var(--muted-2); border-left: 2px solid var(--line);
+  padding-left: 15px; margin-top: 30px; max-width: 72ch; line-height: 1.75;
+}
+.section.light .note { border-left-color: rgba(0,0,0,.18); color: #5b6472; }
+
+table.data { width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: 22px; }
+table.data th, table.data td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+table.data th { font-size: .7rem; letter-spacing: .13em; text-transform: uppercase; color: var(--muted-2); font-weight: 700; }
+table.data td { color: var(--muted); }
+.section.light table.data th, .section.light table.data td { border-bottom-color: rgba(0,0,0,.1); }
+.section.light table.data td { color: #4b5361; }
+table.data td b { color: #fff; font-weight: 700; }
+.section.light table.data td b { color: #10131b; }

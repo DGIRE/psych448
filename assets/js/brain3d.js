@@ -11,6 +11,7 @@
  * White matter tracts and individual regions are deliberately not loaded yet.
  */
 import * as THREE from '../vendor/three-0.160.1/three.module.min.js';
+import { createAtlas } from './atlas.js';
 
 const BASE = 'data/brain-3d/';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -278,6 +279,12 @@ function visibleSphere() {
       box.expandByObject(m);
     }
   }
+  for (const [, r] of atlas.shown) {
+    if (!r.obj.visible) continue;
+    if (!r.obj.geometry.boundingSphere) r.obj.geometry.computeBoundingSphere();
+    parts.push(r.obj.geometry.boundingSphere);
+    box.expandByObject(r.obj);
+  }
   if (!parts.length) return null;
   const c = box.getCenter(new THREE.Vector3());
   let r = 0;
@@ -362,6 +369,60 @@ function buildPanel() {
   });
 }
 
+/* --------------------------------------------------------------- atlas */
+const atlas = createAtlas({ root, invalidate, status, onChange: () => { drawShown(); } });
+let dimmedForAtlas = false;
+
+/** With a region inside it, the brain has to become glass or you see nothing. */
+function dimBrain() {
+  if (dimmedForAtlas) return;
+  dimmedForAtlas = true;
+  const L = LAYERS.brain;
+  if (L.on && L.opacity > 0.3) {
+    L.opacity = 0.16;
+    const sl = $('op-brain'); if (sl) sl.value = 16;
+    applyLayer('brain');
+  }
+}
+
+function drawShown() {
+  const box = $('atlas'), list = $('atlas-list');
+  if (!box) return;
+  const recs = [...atlas.shown.entries()];
+  box.hidden = recs.length === 0;
+  list.innerHTML = '';
+  for (const [key, r] of recs) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML =
+      '<span class="chk"><span class="dot" style="background:' + r.color + '"></span>' +
+      '<span class="nm" title="' + r.name + '">' + r.name + '</span></span>' +
+      '<input class="sl" type="range" min="0" max="100" value="' + Math.round(r.opacity * 100) +
+      '" aria-label="' + r.name + ' opacity">' +
+      '<button class="x" title="Remove">&times;</button>';
+    row.querySelector('.sl').addEventListener('input', e => atlas.setOpacity(key, e.target.value / 100));
+    row.querySelector('.x').addEventListener('click', () => atlas.remove(key));
+    list.appendChild(row);
+  }
+}
+
+/** ?network=cen  ?region=ba9-l,ba9-r  ?tract=slf-l  — open straight into a view. */
+async function openFromURL() {
+  const q = new URLSearchParams(location.search);
+  const list = k => (q.get(k) || '').split(',').map(s => s.trim()).filter(Boolean);
+  const jobs = [];
+  for (const id of list('network')) jobs.push(atlas.addNetwork(id));
+  for (const id of list('region')) jobs.push(atlas.add('region', id));
+  for (const id of list('tract')) jobs.push(atlas.add('tract', id));
+  for (const id of list('bundle')) jobs.push(atlas.add('bundle', id));
+  if (!jobs.length) return;
+  dimBrain();
+  const res = await Promise.allSettled(jobs);
+  const bad = res.filter(r => r.status === 'rejected');
+  if (bad.length) status(bad[0].reason.message || 'Some items could not be opened');
+  fitVisible();
+}
+
 /* ------------------------------------------------------------- the loads */
 const loading = new Set();
 
@@ -410,4 +471,7 @@ async function load(id) {
   await load('brain');
   fitVisible(true);
   canvas.style.cursor = 'grab';
+  const cl = $('atlas-clear');
+  if (cl) cl.addEventListener('click', () => atlas.clear());
+  await openFromURL();
 })();

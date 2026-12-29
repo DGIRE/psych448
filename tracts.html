@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>White matter tracts · PSYCH 448</title>
+<meta name="description" content="Named white matter tracts and whole-network streamline bundles in MNI space.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="tracts">
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="code">PSYCH&nbsp;448</span><span class="sub">Frontal Cortex</span></a>
+    <nav>
+      <a href="brain.html">3D Brain</a>
+      <a href="regions.html">Regions</a>
+      <a href="tracts.html" aria-current="page" class="hide-sm">Tracts</a>
+      <a href="networks.html">Networks</a>
+      <a href="atlas.html" class="hide-sm">Data</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-head"><div class="wrap">
+  <span class="eyebrow red">White matter</span>
+  <h1>White matter tracts</h1>
+  <p class="lead">Seven named tracts, each reconstructed from diffusion tractography and carried here
+    as a 3D surface, plus the full streamline bundle behind each network. Open any of them on the
+    standard brain, with or without the regions they connect.</p>
+  <div class="stat">
+    <div><b id="n-tracts">&mdash;</b><span>Named tracts</span></div>
+    <div><b id="n-bundles">&mdash;</b><span>Streamline bundles</span></div>
+    <div><b>Both</b><span>Hemispheres</span></div>
+  </div>
+</div></section>
+
+<section class="section light"><div class="wrap">
+  <span class="eyebrow">Named tracts</span>
+  <h2 style="margin:12px 0 26px">The seven the course uses</h2>
+  <div class="items" id="items"></div>
+  <p class="note">The tractography was run in the left hemisphere, so each named tract is drawn on the
+    left as reconstructed and mirrored on the right. The right copy shows where the tract runs, not
+    what was measured there.</p>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <span class="eyebrow">Streamlines</span>
+  <h2 style="margin:12px 0 10px">Whole-network bundles</h2>
+  <p class="lead">Every streamline the network's tractography produced, thinned for the browser and
+    colored the way diffusion images normally are &mdash; red left to right, green front to back,
+    blue bottom to top.</p>
+  <table class="data">
+    <thead><tr><th>Network</th><th>Streamlines</th><th>Shown</th><th>Points</th><th>Size</th><th></th></tr></thead>
+    <tbody id="bundle-rows"></tbody>
+  </table>
+</div></section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <div style="font-weight:800;letter-spacing:-.02em;color:#fff">PSYCH 448 · Mysteries of the Frontal Cortex</div>
+      <div style="margin-top:7px">Department of Psychology, University of Washington · Winter 2027</div>
+    </div>
+    <div class="links">
+      <a href="brain.html">3D brain</a><a href="regions.html">Regions</a>
+      <a href="tracts.html">Tracts</a><a href="networks.html">Networks</a><a href="atlas.html">Data</a>
+    </div>
+  </div>
+</footer>
+<script type="module" src="assets/js/pages.js"></script>
+</body>
+</html>

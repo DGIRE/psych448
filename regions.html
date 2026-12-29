@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brodmann regions · PSYCH 448</title>
+<meta name="description" content="Every Brodmann area used in PSYCH 448 as a 3D object on a standard MNI brain.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="regions">
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="code">PSYCH&nbsp;448</span><span class="sub">Frontal Cortex</span></a>
+    <nav>
+      <a href="brain.html">3D Brain</a>
+      <a href="regions.html" aria-current="page">Regions</a>
+      <a href="tracts.html" class="hide-sm">Tracts</a>
+      <a href="networks.html">Networks</a>
+      <a href="atlas.html" class="hide-sm">Data</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-head"><div class="wrap">
+  <span class="eyebrow red">Gray matter</span>
+  <h1>Brodmann regions</h1>
+  <p class="lead">Cytoarchitectonic areas from the Mai&ndash;Majtanik atlas, plus the subcortical
+    structures the course networks use. Every one sits on the same MNI brain as the viewer,
+    so you can open any of them beside a tract or a whole network.</p>
+  <div class="stat">
+    <div><b id="n-regions">&mdash;</b><span>3D objects</span></div>
+    <div><b id="n-areas">&mdash;</b><span>Brodmann areas</span></div>
+    <div><b>Both</b><span>Hemispheres</span></div>
+  </div>
+</div></section>
+
+<section class="section light"><div class="wrap">
+  <div class="chips" id="chips"></div>
+  <div class="items" id="items"></div>
+  <p class="note">Volumes are voxel counts from the atlas at 1&nbsp;mm, given left&nbsp;/&nbsp;right.
+    Centers are MNI millimetres. The atlas has no left BA&nbsp;19 and no BA&nbsp;13 at all, so those
+    come from the Winter 2025 masks; the right insula is mirrored from the left and is marked as such.</p>
+</div></section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <div style="font-weight:800;letter-spacing:-.02em;color:#fff">PSYCH 448 · Mysteries of the Frontal Cortex</div>
+      <div style="margin-top:7px">Department of Psychology, University of Washington · Winter 2027</div>
+    </div>
+    <div class="links">
+      <a href="brain.html">3D brain</a><a href="regions.html">Regions</a>
+      <a href="tracts.html">Tracts</a><a href="networks.html">Networks</a><a href="atlas.html">Data</a>
+    </div>
+  </div>
+</footer>
+<script type="module" src="assets/js/pages.js"></script>
+</body>
+</html>

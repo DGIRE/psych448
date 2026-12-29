@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The data · PSYCH 448</title>
+<meta name="description" content="Where the PSYCH 448 brain data comes from, how it was processed, and what it does and does not show.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="atlas">
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="code">PSYCH&nbsp;448</span><span class="sub">Frontal Cortex</span></a>
+    <nav>
+      <a href="brain.html">3D Brain</a>
+      <a href="regions.html">Regions</a>
+      <a href="tracts.html" class="hide-sm">Tracts</a>
+      <a href="networks.html">Networks</a>
+      <a href="atlas.html" aria-current="page" class="hide-sm">Data</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-head"><div class="wrap">
+  <span class="eyebrow red">Provenance</span>
+  <h1>Where this data comes from</h1>
+  <p class="lead">Everything on this site is real measured data on one standard brain. This page says
+    what each piece is, who made it, and what it can and cannot be used to claim.</p>
+  <div class="stat">
+    <div><b id="n-regions">&mdash;</b><span>Region meshes</span></div>
+    <div><b id="n-areas">&mdash;</b><span>Brodmann areas</span></div>
+    <div><b id="n-tracts">&mdash;</b><span>Named tracts</span></div>
+    <div><b id="n-networks">&mdash;</b><span>Networks</span></div>
+    <div><b id="n-lines">&mdash;</b><span>Streamlines shown</span></div>
+  </div>
+</div></section>
+
+<section class="section light"><div class="wrap">
+  <span class="eyebrow">One space</span>
+  <h2 style="margin:12px 0 18px">Everything is in the same millimetres</h2>
+  <p class="lead">The brain, head, skull and soft tissue come from the PSYCH 332 site and sit on the
+    ICBM152 template. The Brodmann atlas and the tractography were already aligned to that same grid,
+    so a region, a tract and a network can be compared directly without any warping. Coordinates are
+    MNI millimetres: x to the right, y forward, z up.</p>
+
+  <table class="data">
+    <thead><tr><th>Layer</th><th>Source</th><th>What it is</th><th>How it got here</th></tr></thead>
+    <tbody>
+      <tr><td><b>Brain, head, skull, tissue</b></td><td>PSYCH 332 course site</td>
+          <td>Surfaces on the ICBM152 template</td><td>Used as built</td></tr>
+      <tr><td><b>Brodmann areas</b></td><td>Mai &amp; Majtanik atlas, v1.0 2020, as distributed with AFNI</td>
+          <td>86 labelled cytoarchitectonic areas, 43 per side, at 1&nbsp;mm</td>
+          <td>Marching cubes, Taubin smoothing, decimated to a few thousand triangles each</td></tr>
+      <tr><td><b>Subcortical structures</b></td><td>PSYCH 332 anatomical atlas</td>
+          <td>Caudate, putamen, thalamus, amygdala, accumbens, subthalamic nucleus, hypothalamus</td>
+          <td>Used as built; the right side is mirrored from the left</td></tr>
+      <tr><td><b>Named tracts</b></td><td>Diffusion tractography for the Winter 2025 course materials</td>
+          <td>Seven tract volumes in the left hemisphere</td>
+          <td>Meshed like the regions, then mirrored to the right</td></tr>
+      <tr><td><b>Network bundles</b></td><td>The same tractography</td>
+          <td>277,000 streamlines across eight networks</td>
+          <td>Thinned to about 1,600 lines each, resampled to 2.5&nbsp;mm, delta-coded to roughly 90&nbsp;KB</td></tr>
+      <tr><td><b>Network membership</b></td><td>Winter 2025 course definitions</td>
+          <td>Which areas and structures belong to each network</td><td>Read from the original manifests</td></tr>
+      <tr><td><b>Descriptions</b></td><td>Winter 2025 course tables</td>
+          <td>Functions, connections and review articles</td><td>Read from the spreadsheets</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <span class="eyebrow">Honest limits</span>
+  <h2 style="margin:12px 0 18px">What this does not show</h2>
+  <div class="items">
+    <article class="item"><h3>The right side is not measured</h3>
+      <p>The tractography was run in the left hemisphere. Right-sided tracts are mirror images, and
+        the right insula is a mirrored mask. They show where something runs, not what was found there.</p></article>
+    <article class="item"><h3>Streamlines are not axons</h3>
+      <p>Tractography follows the direction water diffuses. A streamline is a model's best guess at a
+        path, not an observed fiber, and bundles are known to both invent and miss connections.</p></article>
+    <article class="item"><h3>Brodmann areas are a template, not this brain</h3>
+      <p>The boundaries come from one cytoarchitectonic atlas warped to a standard brain. Real borders
+        vary between people by a centimetre or more, and some of Brodmann's areas are still disputed.</p></article>
+    <article class="item"><h3>Networks here are anatomical, not functional</h3>
+      <p>These are sets of areas and the tracts between them. They are not the resting-state networks
+        from functional imaging, which are defined by correlated activity and have different borders.</p></article>
+  </div>
+</div></section>
+
+<section class="section light"><div class="wrap">
+  <span class="eyebrow">Also available</span>
+  <h2 style="margin:12px 0 18px">Open atlases we did not need</h2>
+  <p class="lead">These were checked while building this page. All are openly licensed and could be
+    added later; none was needed, because the course data was already in the right space.</p>
+  <table class="data">
+    <thead><tr><th>Resource</th><th>What it offers</th><th>Why it was not used</th></tr></thead>
+    <tbody>
+      <tr><td><b>HCP1065 tractography atlas</b><br><span style="font-size:.8rem">Yeh et al.</span></td>
+          <td>Population-averaged bundles from 1,065 Human Connectome Project subjects, as .trk files,
+              with named subcomponents for the cingulum, SLF and thalamic radiations</td>
+          <td>Built in ICBM 2009a space, so it would need warping; the course tractography is already
+              on this grid and is what the lectures describe</td></tr>
+      <tr><td><b>Schaefer 2018 parcellation</b><br><span style="font-size:.8rem">with Yeo network labels</span></td>
+          <td>100 to 1,000 cortical parcels in MNI, each tagged with one of seven or seventeen
+              functional networks</td>
+          <td>Functional networks, not the anatomical ones this course teaches; a good basis for a
+              later page comparing the two</td></tr>
+      <tr><td><b>FSL HCP1065 DTI templates</b></td>
+          <td>Group-average tensors and standard-space tract pathways</td>
+          <td>Volumes rather than streamlines, and in FMRIB58 space</td></tr>
+    </tbody>
+  </table>
+  <p class="note">The Brodmann atlas used here is the Mai and Majtanik version distributed with AFNI,
+    which carries its own label table inside the file &mdash; that is where the area names on this
+    site come from, rather than from a mapping typed in by hand.</p>
+</div></section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <div style="font-weight:800;letter-spacing:-.02em;color:#fff">PSYCH 448 · Mysteries of the Frontal Cortex</div>
+      <div style="margin-top:7px">Department of Psychology, University of Washington · Winter 2027</div>
+    </div>
+    <div class="links">
+      <a href="brain.html">3D brain</a><a href="regions.html">Regions</a>
+      <a href="tracts.html">Tracts</a><a href="networks.html">Networks</a><a href="atlas.html">Data</a>
+    </div>
+  </div>
+</footer>
+<script type="module" src="assets/js/pages.js"></script>
+</body>
+</html>
