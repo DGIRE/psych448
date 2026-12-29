@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Brain · PSYCH 448</title>
+<meta name="description" content="Turn a standard MNI-aligned brain in 3D, and layer the head, skull and soft tissue over it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="modulepreload" href="assets/vendor/three-0.160.1/three.module.min.js">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  .stage-wrap {
+    position: relative;
+    height: calc(100vh - var(--nav-h));
+    background:
+      radial-gradient(74% 62% at 50% 40%, #141a28 0%, #080a11 62%, #06070c 100%);
+  }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: progress; }
+
+  /* The controls stay legible but quiet — the brain is the thing on this page. */
+  #panel {
+    position: absolute; left: 22px; bottom: 22px; z-index: 5;
+    width: 234px; padding: 14px 15px 13px;
+    background: rgba(10,13,21,.60);
+    border: 1px solid rgba(255,255,255,.085);
+    border-radius: 12px;
+    backdrop-filter: blur(13px) saturate(140%);
+    -webkit-backdrop-filter: blur(13px) saturate(140%);
+    opacity: .76; transition: opacity .2s var(--ease);
+  }
+  #panel:hover, #panel:focus-within { opacity: 1; }
+  #panel.closed .pbody { display: none; }
+
+  .phead {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: .655rem; font-weight: 700; letter-spacing: .15em;
+    text-transform: uppercase; color: var(--muted-2);
+  }
+  #toggle {
+    background: none; border: 0; color: var(--muted-2); cursor: pointer;
+    font-size: .95rem; line-height: 1; padding: 2px 3px; border-radius: 4px;
+  }
+  #toggle:hover { color: #fff; }
+  #panel.closed #toggle { transform: rotate(180deg); }
+
+  .pbody { margin-top: 11px; }
+  .row { display: grid; grid-template-columns: 1fr 76px; align-items: center; gap: 9px; padding: 3px 0; }
+  .chk { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: .845rem; color: #d7dce5; }
+  .chk input { accent-color: #8ea3c7; width: 13px; height: 13px; margin: 0; cursor: pointer; }
+  .chk .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; opacity: .9; }
+  .chk .nm { white-space: nowrap; }
+
+  .sl { -webkit-appearance: none; appearance: none; width: 100%; height: 14px; background: none; cursor: pointer; }
+  .sl::-webkit-slider-runnable-track { height: 2px; background: rgba(255,255,255,.2); border-radius: 2px; }
+  .sl::-moz-range-track { height: 2px; background: rgba(255,255,255,.2); border-radius: 2px; }
+  .sl::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 11px; height: 11px; border-radius: 50%;
+    background: #b9c3d4; margin-top: -4.5px; border: 0;
+  }
+  .sl::-moz-range-thumb { width: 11px; height: 11px; border-radius: 50%; background: #b9c3d4; border: 0; }
+
+  .sep { height: 1px; background: rgba(255,255,255,.075); margin: 12px 0 11px; }
+
+  .views { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  .views button {
+    background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08);
+    color: #c2cada; border-radius: 6px; padding: 5px 0;
+    font: 600 .7rem/1 Inter, sans-serif; cursor: pointer;
+    transition: background .15s var(--ease), color .15s var(--ease);
+  }
+  .views button:hover { background: rgba(255,255,255,.12); color: #fff; }
+  .reset { margin-top: 7px; width: 100%; }
+
+  #status {
+    position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 4;
+    font-size: .82rem; color: var(--muted); background: rgba(10,13,21,.7);
+    border: 1px solid rgba(255,255,255,.08); border-radius: 999px;
+    padding: 7px 16px; opacity: 0; transition: opacity .2s var(--ease); pointer-events: none;
+  }
+  #status.on { opacity: 1; }
+
+  .hint {
+    position: absolute; right: 22px; bottom: 24px; z-index: 4;
+    font-size: .74rem; color: rgba(255,255,255,.26); text-align: right; line-height: 1.7;
+    pointer-events: none; user-select: none;
+  }
+  @media (max-width: 760px) {
+    #panel { left: 12px; right: 12px; bottom: 12px; width: auto; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="code">PSYCH&nbsp;448</span>
+      <span class="sub">Frontal Cortex</span>
+    </a>
+    <nav>
+      <a href="brain.html" aria-current="page">3D Brain</a>
+      <a href="index.html#explore" class="hide-sm">Explore</a>
+      <a href="index.html">Home</a>
+    </nav>
+  </div>
+</header>
+
+<div class="stage-wrap">
+  <canvas id="stage"></canvas>
+
+  <div id="panel">
+    <div class="phead">
+      <span>Layers</span>
+      <button id="toggle" aria-expanded="true" aria-controls="pbody" title="Hide the controls">&#9662;</button>
+    </div>
+    <div class="pbody" id="pbody">
+      <div id="layers"></div>
+      <div class="sep"></div>
+      <div class="phead" style="margin-bottom:8px"><span>View</span></div>
+      <div class="views">
+        <button data-view="left"   title="Left (L)">L</button>
+        <button data-view="right"  title="Right (H)">R</button>
+        <button data-view="front"  title="Anterior (A)">A</button>
+        <button data-view="back"   title="Posterior (P)">P</button>
+        <button data-view="top"    title="Superior (S)">S</button>
+        <button data-view="bottom" title="Inferior (I)">I</button>
+      </div>
+      <div class="views reset"><button data-view="reset" style="grid-column:1/-1" title="Reset (R)">Reset</button></div>
+    </div>
+  </div>
+
+  <div id="status"></div>
+  <p class="hint">Drag to turn · Scroll to zoom<br>Shift-drag to pan</p>
+</div>
+
+<script type="module" src="assets/js/brain3d.js"></script>
+</body>
+</html>
