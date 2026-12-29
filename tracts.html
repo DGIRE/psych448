@@ -28,9 +28,9 @@
 <section class="page-head"><div class="wrap">
   <span class="eyebrow red">White matter</span>
   <h1>White matter tracts</h1>
-  <p class="lead">Seven named tracts, each reconstructed from diffusion tractography and carried here
-    as a 3D surface, plus the full streamline bundle behind each network. Open any of them on the
-    standard brain, with or without the regions they connect.</p>
+  <p class="lead">Seven named tracts, six of them drawn as the streamlines themselves rather than as a
+    surface, plus the full streamline bundle behind each network. Open any of them on the standard
+    brain, with or without the regions they connect.</p>
   <div class="stat">
     <div><b id="n-tracts">&mdash;</b><span>Named tracts</span></div>
     <div><b id="n-bundles">&mdash;</b><span>Streamline bundles</span></div>
@@ -42,9 +42,12 @@
   <span class="eyebrow">Named tracts</span>
   <h2 style="margin:12px 0 26px">The seven the course uses</h2>
   <div class="items" id="items"></div>
-  <p class="note">The tractography was run in the left hemisphere, so each named tract is drawn on the
-    left as reconstructed and mirrored on the right. The right copy shows where the tract runs, not
-    what was measured there.</p>
+  <p class="note">Each tract is the set of streamlines from the course's own tractography that stay
+    inside that tract's mask. The tractography was run in the left hemisphere, so every tract is drawn
+    on the left as reconstructed and mirrored on the right; the right copy shows where the tract runs,
+    not what was measured there. The medial forebrain bundle is the exception: no tractogram in the
+    course data follows it, and no open atlas distributes it as streamlines, so it is still drawn as a
+    surface from its mask.</p>
 </div></section>
 
 <section class="section"><div class="wrap">

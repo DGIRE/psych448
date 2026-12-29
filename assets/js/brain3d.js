@@ -404,6 +404,120 @@ function drawShown() {
     row.querySelector('.x').addEventListener('click', () => atlas.remove(key));
     list.appendChild(row);
   }
+  syncBrowse();
+}
+
+/* ------------------------------------------------- browse: one list per kind
+   Each category gets its own scrolling list on the right. A click on L or R
+   puts that item on the brain; a second click takes it off again. */
+const netKeys = new Map();                      // network id -> the keys it added
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function groupRows(items, kind) {
+  const by = new Map();
+  for (const r of items) {
+    const k = kind === 'tract' ? r.tract : (r.ba ? 'ba' + r.ba : r.id.replace(/-[lr]$/, ''));
+    if (!by.has(k)) by.set(k, { name: r.name, ba: r.ba, sides: [] });
+    by.get(k).sides.push(r);
+  }
+  const rank = { left: 0, right: 1 };
+  for (const g of by.values()) g.sides.sort((a, b) => (rank[a.side] ?? 2) - (rank[b.side] ?? 2));
+  return [...by.values()];
+}
+
+function fillList(id, rows, kind, countId) {
+  const el = $(id); if (!el) return;
+  el.innerHTML = '';
+  for (const g of rows) {
+    const label = g.ba ? 'BA ' + g.ba + ' \u00b7 ' + g.name : g.name;
+    const btns = g.sides.map(r => {
+      const tag = r.side === 'left' ? 'L' : r.side === 'right' ? 'R' : '\u25cf';
+      const t = label + (r.side ? ' (' + r.side + ')' : '');
+      return '<button class="bb" data-kind="' + kind + '" data-id="' + r.id +
+             '" data-color="' + (r.color || '#9fb6d8') + '" title="' + esc(t) + '">' + tag + '</button>';
+    }).join('');
+    const row = document.createElement('div');
+    row.className = 'brow';
+    row.innerHTML = '<span class="bname" title="' + esc(label) + '">' + esc(label) + '</span>' +
+                    '<span class="bbtns">' + btns + '</span>';
+    el.appendChild(row);
+  }
+  const c = $(countId); if (c) c.textContent = rows.length;
+}
+
+async function buildBrowse() {
+  let ix;
+  try { ix = await atlas.ready(); }
+  catch (e) { status('Could not load the atlas list. ' + e.message); return; }
+
+  fillList('br-areas',  groupRows(ix.regions.filter(r => r.ba),  'region'), 'region', 'c-areas');
+  fillList('br-subs',   groupRows(ix.regions.filter(r => !r.ba), 'region'), 'region', 'c-subs');
+  fillList('br-tracts', groupRows(ix.tracts, 'tract'),                      'tract',  'c-tracts');
+
+  const nl = $('br-networks');
+  if (nl) {
+    nl.innerHTML = '';
+    for (const nw of ix.networks) {
+      const row = document.createElement('div');
+      row.className = 'brow';
+      row.innerHTML = '<span class="bname" title="' + esc(nw.name) + '">' + esc(nw.name) + '</span>' +
+        '<span class="bbtns"><button class="bb" data-kind="network" data-id="' + nw.id +
+        '" data-color="' + (nw.color || '#9fb6d8') + '" title="Open the whole network">+</button></span>';
+      nl.appendChild(row);
+    }
+    const c = $('c-networks'); if (c) c.textContent = ix.networks.length;
+  }
+
+  const body = $('browse-body');
+  if (body) body.addEventListener('click', onBrowseClick);
+  const tg = $('browse-toggle');
+  if (tg) tg.addEventListener('click', () => {
+    const box = $('browse'), closed = box.classList.toggle('closed');
+    tg.setAttribute('aria-expanded', String(!closed));
+    tg.title = closed ? 'Show the lists' : 'Hide the lists';
+  });
+  syncBrowse();
+}
+
+async function onBrowseClick(e) {
+  const b = e.target.closest('.bb');
+  if (!b) return;
+  const { kind, id } = b.dataset;
+  b.disabled = true;
+  try {
+    if (kind === 'network') {
+      if (netKeys.has(id)) {
+        for (const k of netKeys.get(id)) atlas.remove(k);
+        netKeys.delete(id);
+      } else {
+        const before = new Set(atlas.shown.keys());
+        dimBrain();
+        await atlas.addNetwork(id);
+        netKeys.set(id, [...atlas.shown.keys()].filter(k => !before.has(k)));
+        fitVisible();
+      }
+    } else {
+      const key = kind + ':' + id;
+      if (atlas.shown.has(key)) atlas.remove(key);
+      else { dimBrain(); await atlas.add(kind, id); fitVisible(); }
+    }
+  } catch (err) {
+    status('Could not open that: ' + (err.message || err));
+  } finally {
+    b.disabled = false;
+    syncBrowse();
+  }
+}
+
+function syncBrowse() {
+  for (const [nid, keys] of [...netKeys])          // forget a network taken off from "Showing"
+    if (!keys.some(k => atlas.shown.has(k))) netKeys.delete(nid);
+  for (const b of document.querySelectorAll('#browse-body .bb')) {
+    const { kind, id } = b.dataset;
+    const on = kind === 'network' ? netKeys.has(id) : atlas.shown.has(kind + ':' + id);
+    b.classList.toggle('on', on);
+    b.style.background = on ? b.dataset.color : '';
+  }
 }
 
 /** ?network=cen  ?region=ba9-l,ba9-r  ?tract=slf-l  — open straight into a view. */
@@ -472,6 +586,7 @@ async function load(id) {
   fitVisible(true);
   canvas.style.cursor = 'grab';
   const cl = $('atlas-clear');
-  if (cl) cl.addEventListener('click', () => atlas.clear());
+  if (cl) cl.addEventListener('click', () => { netKeys.clear(); atlas.clear(); });
+  await buildBrowse();
   await openFromURL();
 })();

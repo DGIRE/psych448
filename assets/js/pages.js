@@ -88,7 +88,10 @@ function tractsPage(ix) {
         <h3>${esc(d.name || a.name)}</h3><span class="code">${esc(tid.toUpperCase())}</span></div>
       ${d.function ? `<p>${esc(d.function)}</p>` : ''}
       ${dl([['Networks', d.networks], ['Frontal end', d.frontal], ['Other end', d.other],
-            ['Triangles', parts.map(p => p.triangles.toLocaleString()).join(' / ')]])}
+            ['Drawn as', a.render === 'lines' ? 'Streamlines' : 'Mask surface'],
+            ['Streamlines', a.render === 'lines'
+                ? parts.map(p => p.streamlines.toLocaleString()).join(' / ') : null],
+            ['Where they come from', a.source]])}
       ${openRow(ids)}</article>`);
   }
   el('items').innerHTML = html.join('');

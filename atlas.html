@@ -59,8 +59,10 @@
           <td>Caudate, putamen, thalamus, amygdala, accumbens, subthalamic nucleus, hypothalamus</td>
           <td>Used as built; the right side is mirrored from the left</td></tr>
       <tr><td><b>Named tracts</b></td><td>Diffusion tractography for the Winter 2025 course materials</td>
-          <td>Seven tract volumes in the left hemisphere</td>
-          <td>Meshed like the regions, then mirrored to the right</td></tr>
+          <td>Seven tracts, each with a mask in the left hemisphere</td>
+          <td>Six drawn as the streamlines themselves: those staying inside the tract's own mask,
+              resampled to 2.5&nbsp;mm and mirrored to the right. The medial forebrain bundle has no
+              streamlines in the data, so it stays a mask surface</td></tr>
       <tr><td><b>Network bundles</b></td><td>The same tractography</td>
           <td>277,000 streamlines across eight networks</td>
           <td>Thinned to about 1,600 lines each, resampled to 2.5&nbsp;mm, delta-coded to roughly 90&nbsp;KB</td></tr>
@@ -82,6 +84,10 @@
     <article class="item"><h3>Streamlines are not axons</h3>
       <p>Tractography follows the direction water diffuses. A streamline is a model's best guess at a
         path, not an observed fiber, and bundles are known to both invent and miss connections.</p></article>
+    <article class="item"><h3>One tract is not tractography</h3>
+      <p>The medial forebrain bundle is drawn from its mask, not from streamlines. Nothing in the
+        course tractography follows it, and the standard open atlases do not distribute it either, so
+        its shape is an outline rather than a reconstruction.</p></article>
     <article class="item"><h3>Brodmann areas are a template, not this brain</h3>
       <p>The boundaries come from one cytoarchitectonic atlas warped to a standard brain. Real borders
         vary between people by a centimetre or more, and some of Brodmann's areas are still disputed.</p></article>

@@ -5,8 +5,11 @@
  * streamline bundles, all in the same MNI millimetre frame as the brain.
  *
  *   regions  data/atlas/regions/<id>.mesh.gz   packed mesh, as the shells
- *   tracts   data/atlas/tracts/<id>.mesh.gz    packed mesh of a tract volume
- *   bundles  data/atlas/bundles/<id>.lines.gz  polylines, see linesGeometry()
+ *   tracts   data/atlas/tracts/<id>.lines.gz   streamlines, in the tract's own color
+ *            data/atlas/tracts/<id>.mesh.gz    a tract with no streamlines, as a mask surface
+ *   bundles  data/atlas/bundles/<id>.lines.gz  polylines, direction-colored
+ *
+ * index.json gives each tract a `render` of "lines" or "mesh"; see linesGeometry().
  */
 import * as THREE from '../vendor/three-0.160.1/three.module.min.js';
 
@@ -141,11 +144,22 @@ export function createAtlas(ctx) {
     if (kind === 'region' || kind === 'tract') {
       meta = kind === 'region' ? index.byRegion[id] : index.byTract[id];
       if (!meta) throw new Error('unknown ' + kind + ' "' + id + '"');
-      opacity = opts.opacity ?? (kind === 'tract' ? 0.78 : 0.92);
-      const g = await load(`${kind}s/${id}.mesh.gz`,
-        b => meshGeometry(b, meta.vertices, meta.triangles, index.meshScale, index.meshOrigin));
-      obj = new THREE.Mesh(g, surfaceMaterial(opts.color || meta.color, opacity));
-      obj.renderOrder = kind === 'tract' ? 6 : 5;
+      if (meta.render === 'lines') {
+        // a named tract carries its own color so several can be told apart;
+        // whole-network bundles stay direction-colored.
+        opacity = opts.opacity ?? 0.7;
+        const g = await load(`tracts/${id}.lines.gz`, b => linesGeometry(b, index.lineScale));
+        obj = new THREE.LineSegments(g, new THREE.LineBasicMaterial({
+          color: new THREE.Color(opts.color || meta.color), transparent: true, opacity, depthWrite: false,
+        }));
+        obj.renderOrder = 6;
+      } else {
+        opacity = opts.opacity ?? (kind === 'tract' ? 0.78 : 0.92);
+        const g = await load(`${kind}s/${id}.mesh.gz`,
+          b => meshGeometry(b, meta.vertices, meta.triangles, index.meshScale, index.meshOrigin));
+        obj = new THREE.Mesh(g, surfaceMaterial(opts.color || meta.color, opacity));
+        obj.renderOrder = kind === 'tract' ? 6 : 5;
+      }
     } else {
       meta = index.bundles[id];
       if (!meta) throw new Error('unknown bundle "' + id + '"');
@@ -181,7 +195,7 @@ export function createAtlas(ctx) {
     r.opacity = clamp(v, 0, 1);
     r.obj.material.opacity = r.opacity;
     r.obj.visible = r.opacity > 0.004;
-    if (r.kind !== 'bundle') {
+    if (r.obj.isMesh) {
       const solid = r.opacity > 0.985;
       if (r.obj.material.depthWrite !== solid) { r.obj.material.depthWrite = solid; r.obj.material.needsUpdate = true; }
     }
