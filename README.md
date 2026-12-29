@@ -141,6 +141,20 @@ on the brain and take it off again; a network's `+` opens all of its regions and
 tracts at once. Active buttons carry the item's own color. Below the lists,
 "Showing" has an opacity slider and a remove button for each item.
 
+### Why the atlas layers look right from every angle
+
+Everything the atlas adds - regions, tracts and bundles - shares one `renderOrder`
+and writes to the depth buffer unless it is nearly see-through (opacity 0.35 or
+less). That matters: these materials are all `transparent`, and a transparent
+material that does not write depth is ordered by `renderOrder` alone, not by where
+it actually sits in space. With a separate order per kind, a network's streamline
+bundle sat below the regions and was painted over wherever the two overlapped on
+screen, whatever the camera angle. Sharing one order and letting depth decide makes
+occlusion follow the geometry, so it flips correctly as the brain is rotated.
+
+If you add a new kind of atlas object, give it `ATLAS_ORDER` and the same
+`writesDepth(opacity)` rule rather than an order of its own.
+
 ### Deep links into the viewer
 
 `brain.html` reads these query parameters and opens the named items on load:
@@ -152,6 +166,7 @@ brain.html?network=cen             a whole network: its regions and tracts
 brain.html?bundle=cen              a network's streamlines only
 ```
 
-Ids are the keys in `index.json`; network and bundle names are case-insensitive.
+Ids are the keys in `index.json`; network and bundle names are case-insensitive
+(the bundle keys themselves are upper case for the acronym networks).
 The brain drops to 16% opacity as soon as the first atlas item appears, and a
 "Showing" panel on the right lists what is loaded.

@@ -128,18 +128,31 @@ export function createAtlas(ctx) {
     return index;
   }
 
+  /* Everything the atlas adds shares one renderOrder and writes depth unless it is
+     nearly see-through. That is what makes occlusion follow the geometry: with
+     depth writing off, draw order alone decides, and a streamline in front of a
+     region would still be painted over by it. ATLAS_ORDER sits above the head
+     shells so the atlas stays visible inside the glass brain. */
+  const ATLAS_ORDER = 5;
+  const GLASS = 0.35;                       // at or below this an item lets things through
+  const writesDepth = op => op > GLASS;
+
   function surfaceMaterial(color, opacity) {
     return new THREE.MeshPhongMaterial({
       color: new THREE.Color(color), shininess: 18, specular: 0x222222,
       side: THREE.DoubleSide, transparent: true, opacity,
-      depthWrite: opacity > 0.985,
+      depthWrite: writesDepth(opacity),
     });
   }
 
   async function add(kind, id, opts = {}) {
+    await ready();
+    if (kind === 'bundle' && !index.bundles[id]) {     // accept ?bundle=cen as well as ?bundle=CEN
+      const hit = Object.keys(index.bundles).find(k => k.toLowerCase() === String(id).toLowerCase());
+      if (hit) id = hit;
+    }
     const key = kind + ':' + id;
     if (shown.has(key)) return shown.get(key);
-    await ready();
     let obj, meta, opacity;
     if (kind === 'region' || kind === 'tract') {
       meta = kind === 'region' ? index.byRegion[id] : index.byTract[id];
@@ -150,15 +163,16 @@ export function createAtlas(ctx) {
         opacity = opts.opacity ?? 0.7;
         const g = await load(`tracts/${id}.lines.gz`, b => linesGeometry(b, index.lineScale));
         obj = new THREE.LineSegments(g, new THREE.LineBasicMaterial({
-          color: new THREE.Color(opts.color || meta.color), transparent: true, opacity, depthWrite: false,
+          color: new THREE.Color(opts.color || meta.color), transparent: true, opacity,
+          depthWrite: writesDepth(opacity),
         }));
-        obj.renderOrder = 6;
+        obj.renderOrder = ATLAS_ORDER;
       } else {
         opacity = opts.opacity ?? (kind === 'tract' ? 0.78 : 0.92);
         const g = await load(`${kind}s/${id}.mesh.gz`,
           b => meshGeometry(b, meta.vertices, meta.triangles, index.meshScale, index.meshOrigin));
         obj = new THREE.Mesh(g, surfaceMaterial(opts.color || meta.color, opacity));
-        obj.renderOrder = kind === 'tract' ? 6 : 5;
+        obj.renderOrder = ATLAS_ORDER;
       }
     } else {
       meta = index.bundles[id];
@@ -166,9 +180,9 @@ export function createAtlas(ctx) {
       opacity = opts.opacity ?? 0.5;
       const g = await load(`bundles/${id}.lines.gz`, b => linesGeometry(b, index.lineScale));
       obj = new THREE.LineSegments(g, new THREE.LineBasicMaterial({
-        vertexColors: true, transparent: true, opacity, depthWrite: false,
+        vertexColors: true, transparent: true, opacity, depthWrite: writesDepth(opacity),
       }));
-      obj.renderOrder = 4;
+      obj.renderOrder = ATLAS_ORDER;
     }
     root.add(obj);
     const rec = { kind, id, meta, obj, opacity, name: label(kind, meta, id),
@@ -195,10 +209,8 @@ export function createAtlas(ctx) {
     r.opacity = clamp(v, 0, 1);
     r.obj.material.opacity = r.opacity;
     r.obj.visible = r.opacity > 0.004;
-    if (r.obj.isMesh) {
-      const solid = r.opacity > 0.985;
-      if (r.obj.material.depthWrite !== solid) { r.obj.material.depthWrite = solid; r.obj.material.needsUpdate = true; }
-    }
+    const solid = writesDepth(r.opacity);   // lines too: a faded tract stops hiding what is behind it
+    if (r.obj.material.depthWrite !== solid) { r.obj.material.depthWrite = solid; r.obj.material.needsUpdate = true; }
     invalidate();
     onChange && onChange();
   }
@@ -218,7 +230,7 @@ export function createAtlas(ctx) {
     if (opts.tracts !== false) for (const t of n.tracts) {
       for (const s of ['l', 'r']) if (index.byTract[t + '-' + s]) jobs.push(add('tract', t + '-' + s, { opacity: 0.55 }));
     }
-    if (opts.bundle !== false && index.bundles[n.bundle]) jobs.push(add('bundle', n.bundle, { opacity: 0.45 }));
+    if (opts.bundle !== false && index.bundles[n.bundle]) jobs.push(add('bundle', n.bundle, { opacity: 0.5 }));
     const out = await Promise.allSettled(jobs);
     const bad = out.filter(o => o.status === 'rejected');
     status && status(bad.length ? bad.length + ' part(s) of the network did not load' : '');
