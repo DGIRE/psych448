@@ -41,21 +41,22 @@ function regionsPage(ix) {
     const a = parts[0];
     (groups.get(a.group) || groups.set(a.group, []).get(a.group)).push(parts);
   }
-  const order = ['Prefrontal', 'Inferior frontal', 'Orbitofrontal', 'Motor', 'Cingulate', 'Insula',
-                 'Parietal', 'Temporal', 'Occipital', 'Basal ganglia', 'Thalamus', 'Limbic'];
+  const order = ['frontal', 'cortex', 'subcortical'];
+  const LABEL = { frontal: 'Frontal', cortex: 'Other cortex', subcortical: 'Subcortical' };
+  const show = g => LABEL[g] || g;
   const names = [...groups.keys()].sort((a, b) => order.indexOf(a) - order.indexOf(b));
 
   el('chips').innerHTML = ['All', ...names]
-    .map((g, i) => `<button class="chip" data-g="${esc(g)}" aria-pressed="${i === 0}">${esc(g)}</button>`).join('');
+    .map((g, i) => `<button class="chip" data-g="${esc(g)}" aria-pressed="${i === 0}">${esc(g === 'All' ? g : show(g))}</button>`).join('');
 
   const card = parts => {
     const a = parts[0], d = a.desc || {};
     const ids = parts.map(p => ({ id: p.id, side: p.side, name: p.name, kind: 'region' }));
-    const vol = parts.map(p => p.mm3).filter(Boolean);
+    const vol = parts.map(p => p.volume).filter(Boolean);
     return `<article class="item" data-g="${esc(a.group)}">
       <div class="top"><span class="swatch" style="background:${esc(a.color)}"></span>
         <h3>${esc(a.name)}</h3>
-        <span class="code">${a.ba ? 'BA ' + a.ba : esc(a.group)}</span></div>
+        <span class="code">${a.ba ? 'BA ' + a.ba : esc(show(a.group))}</span></div>
       ${d.aka ? `<p>${esc(d.aka)}</p>` : ''}
       ${d.function ? `<p>${esc(d.function)}</p>` : ''}
       ${dl([['Networks', d.networks], ['Tracts', d.tracts],
@@ -81,7 +82,7 @@ function regionsPage(ix) {
 function tractsPage(ix) {
   const html = [];
   for (const [tid, parts] of pairUp(ix.tracts, t => t.tract)) {
-    const a = parts[0], d = a.desc || ix.tract_info[tid] || {};
+    const a = parts[0], d = a.desc || (ix.tract_info || {})[tid] || {};
     const ids = parts.map(p => ({ id: p.id, side: p.side, name: p.name, kind: 'tract' }));
     html.push(`<article class="item">
       <div class="top"><span class="swatch" style="background:${esc(a.color)}"></span>
@@ -96,13 +97,11 @@ function tractsPage(ix) {
   }
   el('items').innerHTML = html.join('');
   put('n-tracts', new Set(ix.tracts.map(t => t.tract)).size);
-  put('n-bundles', Object.keys(ix.bundles).length);
-  el('bundle-rows').innerHTML = Object.values(ix.bundles).map(b => `<tr>
-      <td><b>${esc(b.id)}</b></td><td>${b.source_streamlines.toLocaleString()}</td>
-      <td>${b.streamlines.toLocaleString()}</td><td>${b.points.toLocaleString()}</td>
-      <td>${b.kb} KB</td>
-      <td><a class="open-link" href="${VIEW}?bundle=${encodeURIComponent(b.id)}">Open &rarr;</a></td>
-    </tr>`).join('');
+  put('n-lines', ix.tracts.reduce((a, t) => a + (t.streamlines || 0), 0).toLocaleString());
+  const rows = el('bundle-rows');
+  if (rows) rows.innerHTML = Object.values(ix.bundles || {}).map(b => `<tr>
+      <td><b>${esc(b.id)}</b></td><td>${b.streamlines.toLocaleString()}</td>
+      <td>${b.points.toLocaleString()}</td><td>${b.kb} KB</td></tr>`).join('');
 }
 
 function networksPage(ix) {
@@ -127,7 +126,7 @@ function networksPage(ix) {
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${chips}</div>
       ${tchips ? `<div style="display:flex;gap:6px;flex-wrap:wrap">${tchips}</div>` : ''}
       <div class="open"><a class="open-link" href="${VIEW}?network=${encodeURIComponent(n.id)}">Open the whole network &rarr;</a>
-        <a class="side-link" href="${VIEW}?bundle=${encodeURIComponent(n.bundle)}">Streamlines only</a></div>
+        <a class="side-link" href="${VIEW}?tract=${encodeURIComponent((n.tracts||[]).join(','))}">Tracts only</a></div>
     </article>`;
   }).join('');
   put('n-networks', ix.networks.length);
@@ -145,8 +144,7 @@ function networksPage(ix) {
       put('n-areas', new Set(ix.regions.filter(r => r.ba).map(r => r.ba)).size);
       put('n-tracts', new Set(ix.tracts.map(t => t.tract)).size);
       put('n-networks', ix.networks.length);
-      put('n-bundles', Object.keys(ix.bundles).length);
-      put('n-lines', Object.values(ix.bundles).reduce((a, b) => a + b.streamlines, 0).toLocaleString());
+      put('n-lines', ix.tracts.reduce((a, t) => a + (t.streamlines || 0), 0).toLocaleString());
     }
   } catch (e) {
     const msg = document.createElement('p');

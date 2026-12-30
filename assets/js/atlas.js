@@ -228,9 +228,13 @@ export function createAtlas(ctx) {
     const jobs = [];
     for (const rid of n.regions) jobs.push(add('region', rid, { opacity: 0.9 }));
     if (opts.tracts !== false) for (const t of n.tracts) {
-      for (const s of ['l', 'r']) if (index.byTract[t + '-' + s]) jobs.push(add('tract', t + '-' + s, { opacity: 0.55 }));
+      // a network may list a tract by its full id (atr-l) or by its base name (atr)
+      if (index.byTract[t]) jobs.push(add('tract', t, { opacity: 0.55 }));
+      else for (const s of ['l', 'r'])
+        if (index.byTract[t + '-' + s]) jobs.push(add('tract', t + '-' + s, { opacity: 0.55 }));
     }
-    if (opts.bundle !== false && index.bundles[n.bundle]) jobs.push(add('bundle', n.bundle, { opacity: 0.5 }));
+    if (opts.bundle !== false && n.bundle && (index.bundles || {})[n.bundle])
+      jobs.push(add('bundle', n.bundle, { opacity: 0.5 }));
     const out = await Promise.allSettled(jobs);
     const bad = out.filter(o => o.status === 'rejected');
     status && status(bad.length ? bad.length + ' part(s) of the network did not load' : '');

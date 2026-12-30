@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Network film renderer</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #06080e; overflow: hidden; }
+  #stage { position: relative; overflow: hidden; background:
+      radial-gradient(ellipse 70% 60% at 50% 42%, #10151f 0%, #080b12 55%, #05070c 100%); }
+  #stage canvas { display: block; position: absolute; inset: 0; }
+
+  /* label layer */
+  #labels { position: absolute; inset: 0; pointer-events: none; }
+  #leaders { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lab {
+    position: absolute; transform-origin: 0 50%;
+    font: 600 var(--fs) / 1.25 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    letter-spacing: .005em; white-space: nowrap;
+    color: #f2f5fa; background: rgba(9, 12, 20, .80);
+    border: 1px solid rgba(255, 255, 255, .34);
+    border-radius: calc(var(--fs) * .32);
+    padding: calc(var(--fs) * .36) calc(var(--fs) * .62);
+    box-shadow: 0 calc(var(--fs)*.12) calc(var(--fs)*.5) rgba(0,0,0,.55);
+  }
+  .lab .sub {
+    display: block; font-weight: 500; font-size: .76em; letter-spacing: .04em;
+    color: #9fb0c8; margin-top: .18em; text-transform: uppercase;
+  }
+  .lab.frontal { border-color: rgba(235, 96, 82, .75); }
+  .lab.cortex  { border-color: rgba( 86,150,232, .75); }
+  .lab.sub     { border-color: rgba( 73,200,130, .75); }
+  .lab.tract   { border-color: rgba(238,240,245, .60); }
+
+  /* title card, bottom-left */
+  #title {
+    position: absolute; left: calc(var(--fs) * 2.2); bottom: calc(var(--fs) * 2.0);
+    font: 700 calc(var(--fs) * 1.5) / 1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #fff; letter-spacing: -.015em;
+  }
+  #title .k {
+    display: block; font: 600 calc(var(--fs) * .72) / 1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    letter-spacing: .22em; text-transform: uppercase; color: #8fa3bd;
+    margin-bottom: calc(var(--fs) * .5);
+  }
+  #title .sub {
+    display: block; font: 500 calc(var(--fs) * .80) / 1.35 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    letter-spacing: .01em; color: #a8b8ce; margin-top: calc(var(--fs) * .42); max-width: 34ch;
+  }
+  #credit {
+    position: absolute; right: calc(var(--fs) * 2.2); bottom: calc(var(--fs) * 2.0);
+    font: 500 calc(var(--fs) * .66) / 1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    letter-spacing: .05em; color: #6f819a; text-align: right;
+  }
+</style>
+</head>
+<body>
+  <div id="stage">
+    <div id="labels">
+      <svg id="leaders" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div id="title"></div>
+    <div id="credit"></div>
+  </div>
+  <script type="module" src="assets/js/video.js"></script>
+</body>
+</html>

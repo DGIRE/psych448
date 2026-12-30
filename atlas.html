@@ -34,6 +34,7 @@
     <div><b id="n-regions">&mdash;</b><span>Region meshes</span></div>
     <div><b id="n-areas">&mdash;</b><span>Brodmann areas</span></div>
     <div><b id="n-tracts">&mdash;</b><span>Named tracts</span></div>
+    <div><b id="n-sub">18</b><span>Subcortical</span></div>
     <div><b id="n-networks">&mdash;</b><span>Networks</span></div>
     <div><b id="n-lines">&mdash;</b><span>Streamlines shown</span></div>
   </div>
@@ -43,29 +44,35 @@
   <span class="eyebrow">One space</span>
   <h2 style="margin:12px 0 18px">Everything is in the same millimetres</h2>
   <p class="lead">The brain, head, skull and soft tissue come from the PSYCH 332 site and sit on the
-    ICBM152 template. The Brodmann atlas and the tractography were already aligned to that same grid,
-    so a region, a tract and a network can be compared directly without any warping. Coordinates are
-    MNI millimetres: x to the right, y forward, z up.</p>
+    ICBM152 template. The Brodmann masks and the tractography arrived on that same 157&times;189&times;136
+    grid, so a region, a tract and a network can be compared directly without any warping. Coordinates
+    are MNI millimeters: x to the right, y forward, z up.</p>
+  <p class="lead">The streamline files needed one correction. They store points in LPS voxel
+    millimeters with an identity world transform, and their z axis is offset from the volume. Reading
+    them as written puts only 35% of tract endpoints in gray matter; shifting z by 99 voxels puts
+    82.6% there, and every pathway then lands where anatomy says it should &mdash; the corticospinal
+    tract runs z&nbsp;&minus;55 to 79, brainstem to vertex. That shift is applied on import.</p>
 
   <table class="data">
     <thead><tr><th>Layer</th><th>Source</th><th>What it is</th><th>How it got here</th></tr></thead>
     <tbody>
       <tr><td><b>Brain, head, skull, tissue</b></td><td>PSYCH 332 course site</td>
           <td>Surfaces on the ICBM152 template</td><td>Used as built</td></tr>
-      <tr><td><b>Brodmann areas</b></td><td>Mai &amp; Majtanik atlas, v1.0 2020, as distributed with AFNI</td>
-          <td>86 labelled cytoarchitectonic areas, 43 per side, at 1&nbsp;mm</td>
-          <td>Marching cubes, Taubin smoothing, decimated to a few thousand triangles each</td></tr>
-      <tr><td><b>Subcortical structures</b></td><td>PSYCH 332 anatomical atlas</td>
-          <td>Caudate, putamen, thalamus, amygdala, accumbens, subthalamic nucleus, hypothalamus</td>
-          <td>Used as built; the right side is mirrored from the left</td></tr>
-      <tr><td><b>Named tracts</b></td><td>Diffusion tractography for the Winter 2025 course materials</td>
-          <td>Seven tracts, each with a mask in the left hemisphere</td>
-          <td>Six drawn as the streamlines themselves: those staying inside the tract's own mask,
-              resampled to 2.5&nbsp;mm and mirrored to the right. The medial forebrain bundle has no
-              streamlines in the data, so it stays a mask surface</td></tr>
-      <tr><td><b>Network bundles</b></td><td>The same tractography</td>
-          <td>277,000 streamlines across eight networks</td>
-          <td>Thinned to about 1,600 lines each, resampled to 2.5&nbsp;mm, delta-coded to roughly 90&nbsp;KB</td></tr>
+      <tr><td><b>Brodmann areas</b></td><td>Resources/Neuroanatomy, &ldquo;All BA&rdquo;</td>
+          <td>39 areas, each as its own mask on both sides &mdash; 78 volumes at 1&nbsp;mm</td>
+          <td>Marching cubes, Taubin smoothing, decimated to a few thousand triangles each.
+              Nothing is mirrored: every side is its own mask</td></tr>
+      <tr><td><b>Subcortical structures</b></td><td>Resources/Neuroanatomy, &ldquo;subcortical nii&rdquo;</td>
+          <td>Amygdala, caudate, external globus pallidus, hippocampus, putamen, subthalamic
+              nucleus, thalamus, cerebellum</td>
+          <td>Each file turned out to hold both sides despite its name, so each was split at the
+              midline into a true left and right. Nucleus accumbens and hypothalamus are not in this
+              set and still come from the PSYCH 332 atlas</td></tr>
+      <tr><td><b>Named tracts</b></td><td>Resources/Neuroanatomy, &ldquo;All WM&rdquo;</td>
+          <td>21 pathways &mdash; association, commissural and projection &mdash; reconstructed
+              separately on each side, 40 files in all</td>
+          <td>Read straight from the tractography, resampled to 2.5&nbsp;mm and thinned to at most
+              1,200 streamlines each. Nothing is derived from a mask and nothing is mirrored</td></tr>
       <tr><td><b>Network membership</b></td><td>Winter 2025 course definitions</td>
           <td>Which areas and structures belong to each network</td><td>Read from the original manifests</td></tr>
       <tr><td><b>Descriptions</b></td><td>Winter 2025 course tables</td>
@@ -78,16 +85,16 @@
   <span class="eyebrow">Honest limits</span>
   <h2 style="margin:12px 0 18px">What this does not show</h2>
   <div class="items">
-    <article class="item"><h3>The right side is not measured</h3>
-      <p>The tractography was run in the left hemisphere. Right-sided tracts are mirror images, and
-        the right insula is a mirrored mask. They show where something runs, not what was found there.</p></article>
+    <article class="item"><h3>Both sides are measured</h3>
+      <p>Every region and every tract is reconstructed separately on the left and the right, so the
+        two sides are independent measurements rather than mirror images. Only the nucleus accumbens
+        and hypothalamus still come from the older atlas.</p></article>
     <article class="item"><h3>Streamlines are not axons</h3>
       <p>Tractography follows the direction water diffuses. A streamline is a model's best guess at a
         path, not an observed fiber, and bundles are known to both invent and miss connections.</p></article>
-    <article class="item"><h3>One tract is not tractography</h3>
-      <p>The medial forebrain bundle is drawn from its mask, not from streamlines. Nothing in the
-        course tractography follows it, and the standard open atlases do not distribute it either, so
-        its shape is an outline rather than a reconstruction.</p></article>
+    <article class="item"><h3>Insula counts as other cortex</h3>
+      <p>Areas 13 and 16 sit in the insula, which is its own lobe. They are grouped with the other
+        cortex rather than the frontal lobe here, even though the salience network draws on them.</p></article>
     <article class="item"><h3>Brodmann areas are a template, not this brain</h3>
       <p>The boundaries come from one cytoarchitectonic atlas warped to a standard brain. Real borders
         vary between people by a centimetre or more, and some of Brodmann's areas are still disputed.</p></article>
