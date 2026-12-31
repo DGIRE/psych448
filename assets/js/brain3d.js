@@ -468,6 +468,8 @@ async function buildBrowse() {
     const c = $('c-networks'); if (c) c.textContent = ix.networks.length;
   }
 
+  fillList('br-lesions', (ix.lesions || []).map(l => ({ name: l.name, sides: [l] })), 'lesion', 'c-lesions');
+
   const body = $('browse-body');
   if (body) body.addEventListener('click', onBrowseClick);
   const tg = $('browse-toggle');
@@ -520,7 +522,7 @@ function syncBrowse() {
   }
 }
 
-/** ?network=cen  ?region=ba9-l,ba9-r  ?tract=slf-l  — open straight into a view. */
+/** ?network=cen  ?region=ba9-l,ba9-r  ?tract=slf-l  ?lesion=lesion-example  &view=right  — open straight into a view. */
 async function openFromURL() {
   const q = new URLSearchParams(location.search);
   const list = k => (q.get(k) || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -529,8 +531,10 @@ async function openFromURL() {
   for (const id of list('region')) jobs.push(atlas.add('region', id));
   for (const id of list('tract')) jobs.push(atlas.add('tract', id));
   for (const id of list('bundle')) jobs.push(atlas.add('bundle', id));
+  for (const id of list('lesion')) jobs.push(atlas.add('lesion', id));
   if (!jobs.length) return;
   dimBrain();
+  if (VIEWS[q.get('view')]) setView(q.get('view'));
   const res = await Promise.allSettled(jobs);
   const bad = res.filter(r => r.status === 'rejected');
   if (bad.length) status(bad[0].reason.message || 'Some items could not be opened');

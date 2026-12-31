@@ -8,6 +8,7 @@
  *   tracts   data/atlas/tracts/<id>.lines.gz   streamlines, in the tract's own color
  *            data/atlas/tracts/<id>.mesh.gz    a tract with no streamlines, as a mask surface
  *   bundles  data/atlas/bundles/<id>.lines.gz  polylines, direction-colored
+ *   lesions  data/atlas/lesions/<id>.*.gz      the lesion example, and the streamlines it severs
  *
  * index.json gives each tract a `render` of "lines" or "mesh"; see linesGeometry().
  */
@@ -124,6 +125,7 @@ export function createAtlas(ctx) {
       index.byRegion = Object.fromEntries(index.regions.map(r => [r.id, r]));
       index.byTract = Object.fromEntries(index.tracts.map(t => [t.id, t]));
       index.byNetwork = Object.fromEntries(index.networks.map(n => [n.id, n]));
+      index.byLesion = Object.fromEntries((index.lesions || []).map(l => [l.id, l]));
     }
     return index;
   }
@@ -154,14 +156,14 @@ export function createAtlas(ctx) {
     const key = kind + ':' + id;
     if (shown.has(key)) return shown.get(key);
     let obj, meta, opacity;
-    if (kind === 'region' || kind === 'tract') {
-      meta = kind === 'region' ? index.byRegion[id] : index.byTract[id];
+    if (kind === 'region' || kind === 'tract' || kind === 'lesion') {
+      meta = kind === 'region' ? index.byRegion[id] : kind === 'tract' ? index.byTract[id] : index.byLesion[id];
       if (!meta) throw new Error('unknown ' + kind + ' "' + id + '"');
       if (meta.render === 'lines') {
         // a named tract carries its own color so several can be told apart;
         // whole-network bundles stay direction-colored.
         opacity = opts.opacity ?? 0.7;
-        const g = await load(`tracts/${id}.lines.gz`, b => linesGeometry(b, index.lineScale));
+        const g = await load(`${kind}s/${id}.lines.gz`, b => linesGeometry(b, index.lineScale));
         obj = new THREE.LineSegments(g, new THREE.LineBasicMaterial({
           color: new THREE.Color(opts.color || meta.color), transparent: true, opacity,
           depthWrite: writesDepth(opacity),

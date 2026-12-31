@@ -104,7 +104,7 @@
   #browse-body::-webkit-scrollbar { width: 0; }
 
   /* One category, one scroll bar. */
-  .bcat { display: flex; flex-direction: column; min-height: 0; }
+  .bcat { display: flex; flex-direction: column; flex: none; }
   .blab {
     font: 700 .605rem/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase;
     color: var(--muted-2); margin-bottom: 5px; display: flex; justify-content: space-between;
@@ -112,9 +112,10 @@
   .blab .cnt { font-weight: 600; letter-spacing: .06em; opacity: .62; }
   .blist {
     flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain;
-    min-height: 100px; max-height: 136px; padding-right: 4px;
+    max-height: clamp(66px, 10.5vh, 136px); padding-right: 4px;
     scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.26) transparent;
   }
+  .blist.short { min-height: 44px; }
   .blist::-webkit-scrollbar { width: 7px; }
   .blist::-webkit-scrollbar-track { background: rgba(255,255,255,.045); border-radius: 4px; }
   .blist::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 4px; }
@@ -159,7 +160,7 @@
     padding: 2px 3px; border-radius: 4px;
   }
   #atlas-clear:hover { color: #fff; }
-  @media (max-width: 980px) { #right { right: 12px; top: 12px; width: 216px; } .blist { min-height: 84px; max-height: 110px; } }
+  @media (max-width: 980px) { #right { right: 12px; top: 12px; width: 216px; } .blist { max-height: clamp(66px, 10.5vh, 110px); } }
 
   #status {
     position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 4;
@@ -177,7 +178,7 @@
   @media (max-width: 760px) {
     #panel { left: 12px; right: 12px; bottom: 12px; width: auto; }
     #right { top: 10px; bottom: auto; max-height: 58%; }
-    .blist { min-height: 74px; max-height: 92px; }
+    .blist { max-height: 76px; }
     .hint { display: none; }
   }
 </style>
@@ -195,6 +196,7 @@
       <a href="regions.html">Regions</a>
       <a href="tracts.html" class="hide-sm">Tracts</a>
       <a href="networks.html">Networks</a>
+      <a href="lesions.html">Lesions</a>
       <a href="atlas.html" class="hide-sm">Data</a>
     </nav>
   </div>
@@ -235,6 +237,7 @@
         <div class="bcat"><div class="blab"><span>Regions</span><span class="cnt" id="c-subs"></span></div><div class="blist" id="br-subs"></div></div>
         <div class="bcat"><div class="blab"><span>Tracts</span><span class="cnt" id="c-tracts"></span></div><div class="blist" id="br-tracts"></div></div>
         <div class="bcat"><div class="blab"><span>Networks</span><span class="cnt" id="c-networks"></span></div><div class="blist" id="br-networks"></div></div>
+        <div class="bcat"><div class="blab"><span>Lesions</span><span class="cnt" id="c-lesions"></span></div><div class="blist short" id="br-lesions"></div></div>
       </div>
     </div>
 

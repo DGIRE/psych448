@@ -7,12 +7,14 @@ A static site. Open `index.html`; no build step and no server-side anything.
     regions.html                    region reference
     tracts.html                     tract reference
     networks.html                   network reference
+    lesions.html                    frontal lesion cases and studies, with one mapped example
     atlas.html                      where the data comes from
     video.html                      the frame renderer behind the network films
     assets/css/site.css             the whole theme
     assets/js/brain3d.js            the viewer and its browse panel
     assets/js/atlas.js              the atlas loader
     assets/js/pages.js              the reference pages
+    assets/js/lesions.js            the Lesion Studies page
     assets/js/video.js              the film choreography
     assets/vendor/three-0.160.1/    three.js r160 (MIT, LICENSE kept)
     data/brain-3d/                  the MNI-aligned head and brain shells
@@ -73,6 +75,7 @@ data/atlas/
   index.json             descriptions, network membership, volumes, centers
   regions/<id>.mesh.gz   96 meshes (78 Brodmann across 39 areas, 18 subcortical)
   tracts/<id>.lines.gz   40 streamline sets (21 named tracts, 8,349 streamlines)
+  lesions/               the lesion example: mesh, severed streamlines, and its numbers
 ```
 
 About 1.8 MB in total. Every tract renders as streamlines; there are no tract
@@ -182,11 +185,37 @@ If you add a new kind of atlas object, give it `ATLAS_ORDER` and the same
 brain.html?region=ba9-l,ba9-r      one or more region ids
 brain.html?tract=af-l,slf2-l       one or more tract ids
 brain.html?network=cen             a whole network: its regions and tracts
+brain.html?lesion=lesion-example,severed   the lesion example and the streamlines it cuts
+brain.html?...&view=right          left, right, front, back, top or bottom
 ```
 
 Ids are the keys in `index.json` and are case-insensitive. The brain drops to
 16% opacity as soon as the first atlas item appears, and a "Showing" panel on
 the right lists what is loaded.
+
+---
+
+## The Lesion Studies page (`lesions.html`)
+
+The page covers frontal lesions in general: six territories, single cases, debates, one mapped example and a
+filtered library. Text and references are the `AREAS`, `CASES` and `LIT` arrays in `assets/js/lesions.js`. The
+territory pictures are `assets/img/lesion-<key>.webp`, captured from the 3D viewer.
+
+### The mapped example
+
+`data/atlas/lesions/` holds three files. `lesion-example.mesh.gz` uses the mesh format above and
+`severed.lines.gz` the streamline format; both are registered under `lesions` in `index.json`, so they
+load through `atlas.add('lesion', id)` with the same `ATLAS_ORDER` and depth rule as everything else.
+`lesion-example.json` holds the numbers the page prints.
+
+Those numbers follow the method of the Lesion Quantification Toolkit (Griffis et al., 2021), rewritten in
+Python on this atlas. A region's score is the share of its voxels inside the lesion; a tract's score is the
+share of its streamlines that touch it. The reference is all 106 files in `All WM`, 15,805 streamlines, of
+which the site shows a subset. A network's severity pools its right-sided and midline tracts: 30% or more is
+substantial, 10 to 30% moderate, under 10% slight.
+
+30 of the 47 left-right tract pairs in `All WM` are exact mirror images of each other, the frontal aslant and
+arcuate tracts among them. Treat right-sided results for those tracts as a flipped left hemisphere.
 
 ---
 

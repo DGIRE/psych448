@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesion Studies · PSYCH 448</title>
+<meta name="description" content="What frontal lobe lesions have taught us, from Phineas Gage to modern lesion mapping: six territories, landmark cases, the arguments they started, and one lesion mapped in 3D.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  .shotfig { margin: 0; border: 1px solid rgba(0,0,0,.12); border-radius: 16px; overflow: hidden; background: #080a11; }
+  .shotfig img { width: 100%; height: auto; }
+  .shotfig figcaption { padding: 13px 18px 15px; font-size: .84rem; color: #b6bfcd; }
+  .two > * { min-width: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  @media (max-width: 940px) { .two { grid-template-columns: 1fr; } }
+  h2.sec { margin: 12px 0 16px; }
+  .lbar { position: relative; display: inline-block; width: 100%; height: 9px; border-radius: 5px; background: rgba(0,0,0,.08); vertical-align: middle; }
+  .lbar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; }
+  .lbar b { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: rgba(16,19,27,.75); }
+  td .lbar { width: calc(100% - 52px); min-width: 70px; }
+  .num { display: inline-block; width: 44px; margin-left: 8px; font-weight: 700; color: #10131b; font-variant-numeric: tabular-nums; }
+  .sevtag { font-size: .7rem; font-weight: 700; letter-spacing: .04em; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+  .rng { color: #6a7382; }
+  .ptag { display: inline-block; margin-top: 7px; font-size: .68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .ptag.likely { background: #d9efe3; color: #135436; } .ptag.contested { background: #fbe8c8; color: #6b4300; } .ptag.unlikely { background: #e3e6eb; color: #3c4452; }
+  .scroll { overflow-x: auto; }
+  .item .who a { font-weight: 700; color: #c22f16; } .item .who a:hover, .tlink:hover { text-decoration: underline; }
+  .item .match { border-top: 1px solid rgba(0,0,0,.09); padding-top: 9px; }
+  .section.light .item p b { color: #10131b; }
+  .cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+  .terr { padding-top: 0; overflow: hidden; } .terr img { width: calc(100% + 40px); max-width: none; height: auto; margin: 0 -20px 4px; background: #080a11; }
+  .terr h3 { flex: none; }
+  .item .ba { font-size: .8rem; font-weight: 600; color: #6a7382 !important; }
+  .cls { align-self: flex-start; font-size: .7rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: #e6ecf6; color: #24406e; }
+  button.open-link { font: inherit; font-size: .8rem; cursor: pointer; background: none; border: 0; padding: 0; margin-left: 8px; }
+  .debates { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 44px; margin-top: 28px; }
+  .debates h3 { font-size: 1.08rem; margin: 0 0 8px; color: #10131b; } .debates p { font-size: .94rem; color: #4b5361; margin: 0; } .debates a { text-decoration: underline; }
+  @media (max-width: 820px) { .debates { grid-template-columns: 1fr; } }
+  details.more-data { border-top: 1px solid rgba(0,0,0,.14); padding: 18px 0; } details.more-data summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; color: #10131b; }
+  details.more-data[open] summary { margin-bottom: 22px; }
+</style>
+</head>
+<body data-page="lesions">
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="code">PSYCH&nbsp;448</span><span class="sub">Frontal Cortex</span></a>
+    <nav>
+      <a href="brain.html">3D Brain</a>
+      <a href="regions.html">Regions</a>
+      <a href="tracts.html" class="hide-sm">Tracts</a>
+      <a href="networks.html">Networks</a>
+      <a href="lesions.html" aria-current="page">Lesions</a>
+      <a href="atlas.html" class="hide-sm">Data</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-head"><div class="wrap">
+  <span class="eyebrow red">What happens when a piece is gone</span>
+  <h1>Lesion Studies</h1>
+  <p class="lead">Much of what we know about the frontal lobes began with someone who lost part of them.
+    Meet the people, see where the damage was, and decide what each case can and cannot prove.</p>
+  <div class="stat">
+    <div><b>1848</b><span>Where it starts</span></div>
+    <div><b>6</b><span>Frontal territories</span></div>
+    <div><b data-v="lit">&mdash;</b><span>Papers to explore</span></div>
+  </div>
+  <div class="cta"><a class="btn btn-primary" href="#people">Meet the patients <span class="arr">&rarr;</span></a>
+    <a class="btn btn-ghost" href="#example">See a mapped lesion</a></div>
+</div></section>
+
+<section class="section light"><div class="wrap">
+  <span class="eyebrow">Location</span>
+  <h2 class="sec">There is no single “frontal lobe syndrome”</h2>
+  <p class="lead">What changes depends on where the damage falls. Real lesions ignore these borders, and most cut the
+    wiring underneath as well, so treat the six territories as a starting map
+    (<a href="https://doi.org/10.1016/j.neuron.2014.08.011" target="_blank" rel="noopener"><u>Szczepanski &amp; Knight, 2014</u></a>, the reading for Session 15).</p>
+  <div class="items" id="areas" style="margin-top:30px"></div>
+</div></section>
+
+<section class="section light" id="people"><div class="wrap">
+  <span class="eyebrow">People</span>
+  <h2 class="sec">Cases worth knowing</h2>
+  <p class="lead">Most of these people appear in the class readings. As you read, notice how often the tests say
+    “normal” and the day says otherwise.</p>
+  <div class="items" id="cases" style="margin-top:30px"></div>
+</div></section>
+
+<section class="section light"><div class="wrap">
+  <span class="eyebrow">Arguments</span>
+  <h2 class="sec">What these lesions started</h2>
+  <div class="debates">
+    <div><h3>If the tests are normal, is the person?</h3><p>Ruth Inglis and EVR did well on formal examination and poorly in
+      life. Neuropsychologists call this the frontal lobe paradox. One answer is to test with real tasks, such as planning a
+      dinner party on a budget (<a href="https://doi.org/10.3389/fpsyg.2024.1394483" target="_blank" rel="noopener">Elkana, 2024</a>, Session 8).</p></div>
+    <div><h3>Is missing tissue worse than sick tissue?</h3><p>K.M. improved after losing part of both frontal lobes. Patient A did
+      not. The difference may lie in how much was taken, what the tissue was doing beforehand, or how closely anyone
+      looked (<a href="https://doi.org/10.1001/archneurpsyc.1940.02280080181011" target="_blank" rel="noopener">Hebb &amp; Penfield, 1940</a>).</p></div>
+    <div><h3>Can one case justify an operation?</h3><p>In 1935 a London congress heard about Patient A, and about two chimpanzees,
+      Becky and Lucy, who had lost their frontal lobes. Egas Moniz began leucotomies that year, though how much the meeting
+      moved him is disputed (<a href="https://doi.org/10.3171/2017.6.FOCUS17249" target="_blank" rel="noopener">Boettcher &amp; Menacho, 2017</a>, Session 7).</p></div>
+    <div><h3>Do we need the frontal lobes to be conscious?</h3><p>Boly and colleagues say no, and point to Patient A and K.M., who
+      were plainly awake and aware. Odegaard and colleagues reply that a good deal of Patient A’s right prefrontal cortex was still
+      there (<a href="https://doi.org/10.1523/JNEUROSCI.3218-16.2017" target="_blank" rel="noopener">Boly et al., 2017</a>; <a href="https://doi.org/10.1523/JNEUROSCI.3217-16.2017" target="_blank" rel="noopener">Odegaard et al., 2017</a>, Session 12).</p></div>
+    <div><h3>How good is the original evidence?</h3><p>Gage’s story grew in the retelling. Broca’s two patients turned out to have
+      far deeper damage than he could see. Before building on a famous case, go back to what was recorded at the time
+      (<a href="https://doi.org/10.3389/fnhum.2022.734174" target="_blank" rel="noopener">Schleim, 2022</a>, Session 2; <a href="https://doi.org/10.1093/brain/awm042" target="_blank" rel="noopener">Dronkers et al., 2007</a>†).</p></div>
+    <div><h3>Who recovers?</h3><p>Movement and speech often return within weeks of surgery near the supplementary motor area.
+      Social judgment, as in EVR, may not return in years. The other hemisphere, the speed of the damage, age and support at home
+      all seem to matter (<a href="https://doi.org/10.3171/jns.1996.85.4.0542" target="_blank" rel="noopener">Zentner et al., 1996</a>†; <a href="https://doi.org/10.1016/j.neuron.2010.09.018" target="_blank" rel="noopener">Voytek et al., 2010</a>†).</p></div>
+  </div>
+</div></section>
+
+<section class="section light" id="example"><div class="wrap two">
+  <figure class="shotfig"><img src="assets/img/lesion-example.webp" width="1120" height="800" alt="Glass brain seen from the front right. A yellow lesion fills the upper right frontal lobe, and red streamlines run from it toward the parietal lobe, the deep nuclei and the other hemisphere.">
+    <figcaption>The mapped example in yellow. Red lines are the fibers it severs, in the tracts this site shows.</figcaption></figure>
+  <div>
+    <span class="eyebrow">A modern example</span>
+    <h2 class="sec">One focal, right-sided lesion</h2>
+    <p class="lead">Penfield’s readers had an artist’s sketch of what he removed. Today a lesion can be outlined on a scan and
+      compared with maps of the brain’s wiring. This one is <span data-v="vol">&mdash;</span> cm³, high in the
+      right frontal lobe, mainly in areas 8 and 9.</p>
+    <p class="lead" style="margin-top:16px">It shows why size alone misleads. Of <span data-v="ref">&mdash;</span> reference
+      streamlines, <span data-v="sev">&mdash;</span> run through it, across <span data-v="tracts">&mdash;</span> tracts. The right
+      caudate nucleus loses no tissue at all, and close to half of its streamlines.</p>
+    <p class="lead" style="margin-top:16px">Compare it with Ruth Inglis: same side, far smaller. Would you expect the same trouble with supper?</p>
+    <div class="cta"><a class="btn btn-primary" href="brain.html?lesion=lesion-example,severed&view=right">Open it in 3D <span class="arr">&rarr;</span></a></div>
+  </div>
+</div></section>
+
+<section class="section light"><div class="wrap">
+  <h3 style="margin:0 0 14px;color:#10131b">Look closer at the example</h3>
+  <details class="more-data"><summary>Which networks were hit, and how hard</summary>
+  <p class="lead">Severity is the share of each network’s right-sided and midline tract streamlines that pass through the
+    lesion. The thin dark line shows how far the figure moves when the outline is redrawn or shifted by 2 mm.</p>
+  <div class="items" id="nets" style="margin-top:30px"></div>
+  <p class="note"><b>Bands.</b> Substantial is 30% or more, moderate 10 to 30%, slight under 10%. These cut-offs
+    are a teaching convention, not a clinical scale.<br><b>A disagreement to discuss.</b> This course counts
+    area 8 in the dorsal attention network, which is why that network ranks first. A widely used map drawn from
+    brain activity (Yeo and colleagues, 2011) places no part of this lesion in dorsal attention cortex. It puts
+    18% of the right frontoparietal control network, 11% of the default mode network and 6% of the salience network inside
+    the lesion. Central executive damage is the finding both maps agree on.<br><b>The motor network</b> is rated moderate because of fibers
+    from premotor cortex. The corticospinal tract, which carries movement commands, is not cut at all.</p>
+
+  </details>
+  <details class="more-data"><summary>Regions removed and tracts severed</summary>
+  <div class="two">
+  <div><h3>Gray matter: removed, or only cut off</h3>
+    <div class="scroll"><table class="data"><thead><tr><th>Region</th><th>Removed</th><th>Streamlines lost</th></tr></thead><tbody id="regs"></tbody></table></div>
+    <p class="note"><b>Careful with area 8.</b> This site labels it “frontal eye fields,” but the eye field itself sits at the
+      back edge of the area, about 13 mm behind this lesion. Eye movement problems are not expected.</p></div>
+  <div><h3>White matter: tracts severed</h3>
+    <div class="scroll"><table class="data"><thead><tr><th>Right-sided or midline tract</th><th>Severed</th><th>Streamlines</th></tr></thead><tbody id="trs"></tbody></table></div>
+    <p class="note">◇ In this atlas the right-sided version of the tract is a mirror image of the left one, so
+      real right-left differences are not captured.</p></div>
+</div>
+  </details>
+  <details class="more-data"><summary>What would you predict?</summary>
+  <p class="lead">These predictions combine the anatomy above with the studies below. They describe what is likely for a
+    lesion in this place. They are not a description of any person.</p>
+  <div class="scroll"><table class="data"><thead><tr><th>Ability</th><th>Prediction</th><th>Why, from the anatomy</th><th>Evidence</th></tr></thead><tbody id="pred"></tbody></table></div>
+  <p class="note"><b>How good are predictions like these?</b> Modest. In 132 people with recent strokes, maps of structural
+    disconnection explained about 40% of the variation in language and movement scores, but only 16% for attention,
+    19% for spatial memory and 5% for verbal memory. Across abilities that was about as good as knowing the lesion’s location
+    (<a href="https://doi.org/10.1093/brain/awaa156" target="_blank" rel="noopener"><u>Salvalaggio et al., 2020</u></a>). Strokes are
+    sudden; slow-growing tumors give the brain years to reorganize, which makes prediction harder still.</p>
+
+  </details>
+  <details class="more-data"><summary>How this was worked out</summary>
+  <p class="lead">The method follows the Lesion Quantification Toolkit
+    (<a href="https://doi.org/10.1016/j.nicl.2021.102639" target="_blank" rel="noopener"><u>Griffis et al., 2021</u></a>), rewritten in Python and
+    run on this site’s own atlas. It is not output from the toolkit itself. A region is scored by the share of its volume inside
+    the lesion, and a tract by the share of its streamlines that touch it.</p>
+  <p class="note">The streamlines come from healthy people, so they show where fibers usually run, not where they ran
+    in any one brain. Streamline counts are not counts of axons, and this method cannot see recovery or reorganization.</p>
+
+  </details>
+</div></section>
+
+<section class="section light" id="literature"><div class="wrap">
+  <span class="eyebrow">Library</span>
+  <h2 class="sec">Group studies and reviews</h2>
+  <p class="lead" style="margin-bottom:26px">A single case can show that something is possible. A group shows whether it is
+    typical, and where the lesions have to overlap. Filter by territory.</p>
+  <div class="chips" id="chips"></div>
+  <div class="items" id="lit"></div>
+  <p class="note">† Read as an abstract, or through a later review, rather than in full. The Milner and Jones-Gotman figures come
+    from <a href="https://doi.org/10.3389/fnhum.2021.786167" target="_blank" rel="noopener"><u>Kolb, 2022</u></a>. Return-to-work counts for Barberis et al. were tallied from their patient table.</p>
+</div></section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <div style="font-weight:800;letter-spacing:-.02em;color:#fff">PSYCH 448 · Mysteries of the Frontal Cortex</div>
+      <div style="margin-top:7px">Department of Psychology, University of Washington · Winter 2027</div>
+    </div>
+    <div class="links">
+      <a href="brain.html">3D brain</a><a href="regions.html">Regions</a>
+      <a href="tracts.html">Tracts</a><a href="networks.html">Networks</a><a href="lesions.html">Lesions</a><a href="atlas.html">Data</a>
+    </div>
+  </div>
+</footer>
+<script type="module" src="assets/js/lesions.js"></script>
+</body>
+</html>

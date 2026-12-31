@@ -1,0 +1,411 @@
+{
+ "volume_cm3": 42.0,
+ "center": [
+  22,
+  31,
+  42
+ ],
+ "extent": {
+  "x": [
+   1,
+   49
+  ],
+  "y": [
+   9,
+   62
+  ],
+  "z": [
+   12,
+   76
+  ]
+ },
+ "reference_streamlines": 15805,
+ "severed_streamlines": 1118,
+ "regions": [
+  {
+   "id": "ba8-r",
+   "removed": 64.4,
+   "lost": 98.6,
+   "n": 365
+  },
+  {
+   "id": "ba9-r",
+   "removed": 40.6,
+   "lost": 80.5,
+   "n": 257
+  },
+  {
+   "id": "ba6-r",
+   "removed": 10.4,
+   "lost": 32.9,
+   "n": 548
+  },
+  {
+   "id": "ba46-r",
+   "removed": 8.9,
+   "lost": 61.3,
+   "n": 93
+  },
+  {
+   "id": "ba10-r",
+   "removed": 4.0,
+   "lost": 10.0,
+   "n": 790
+  },
+  {
+   "id": "ba45-r",
+   "removed": 2.5,
+   "lost": 7.7,
+   "n": 298
+  },
+  {
+   "id": "ba44-r",
+   "removed": 0.0,
+   "lost": 23.0,
+   "n": 317
+  },
+  {
+   "id": "caudate-r",
+   "removed": 0.0,
+   "lost": 47.4,
+   "n": 97
+  },
+  {
+   "id": "ba31-r",
+   "removed": 0.0,
+   "lost": 28.8,
+   "n": 125
+  },
+  {
+   "id": "putamen-r",
+   "removed": 0.0,
+   "lost": 26.9,
+   "n": 275
+  },
+  {
+   "id": "ba23-r",
+   "removed": 0.0,
+   "lost": 22.9,
+   "n": 48
+  },
+  {
+   "id": "ba37-r",
+   "removed": 0.0,
+   "lost": 18.4,
+   "n": 316
+  },
+  {
+   "id": "ba40-r",
+   "removed": 0.0,
+   "lost": 16.5,
+   "n": 393
+  },
+  {
+   "id": "cerebellum",
+   "removed": 0.0,
+   "lost": 15.7,
+   "n": 884
+  },
+  {
+   "id": "ba4-r",
+   "removed": 0.0,
+   "lost": 14.9,
+   "n": 248
+  },
+  {
+   "id": "ba5-r",
+   "removed": 0.0,
+   "lost": 14.9,
+   "n": 121
+  },
+  {
+   "id": "ba9-l",
+   "removed": 0.0,
+   "lost": 13.7,
+   "n": 249
+  },
+  {
+   "id": "thalamus-r",
+   "removed": 0.0,
+   "lost": 13.6,
+   "n": 623
+  },
+  {
+   "id": "ba8-l",
+   "removed": 0.0,
+   "lost": 11.1,
+   "n": 334
+  },
+  {
+   "id": "ba39-r",
+   "removed": 0.0,
+   "lost": 11.0,
+   "n": 326
+  },
+  {
+   "id": "ba7-r",
+   "removed": 0.0,
+   "lost": 9.2,
+   "n": 685
+  },
+  {
+   "id": "ba20-r",
+   "removed": 0.0,
+   "lost": 8.1,
+   "n": 124
+  }
+ ],
+ "tracts": [
+  {
+   "name": "SLF I",
+   "site": "",
+   "severed": 88,
+   "n": 109,
+   "pct": 80.7,
+   "lo": 71.6,
+   "hi": 90.8,
+   "mirrored": false
+  },
+  {
+   "name": "SLF II",
+   "site": "slf2-r",
+   "severed": 177,
+   "n": 264,
+   "pct": 67.0,
+   "lo": 50.0,
+   "hi": 84.5,
+   "mirrored": false
+  },
+  {
+   "name": "Dentato-rubro-thalamic (crossed)",
+   "site": "",
+   "severed": 36,
+   "n": 54,
+   "pct": 66.7,
+   "lo": 57.4,
+   "hi": 79.6,
+   "mirrored": false
+  },
+  {
+   "name": "Reticular tract",
+   "site": "",
+   "severed": 143,
+   "n": 224,
+   "pct": 63.8,
+   "lo": 49.1,
+   "hi": 67.0,
+   "mirrored": true
+  },
+  {
+   "name": "Corticopontine, frontal",
+   "site": "cptf-r",
+   "severed": 52,
+   "n": 82,
+   "pct": 63.4,
+   "lo": 56.1,
+   "hi": 74.4,
+   "mirrored": false
+  },
+  {
+   "name": "Frontal aslant tract",
+   "site": "fat-r",
+   "severed": 80,
+   "n": 169,
+   "pct": 47.3,
+   "lo": 36.1,
+   "hi": 60.9,
+   "mirrored": true
+  },
+  {
+   "name": "Corticostriatal, anterior",
+   "site": "cstra-r",
+   "severed": 73,
+   "n": 179,
+   "pct": 40.8,
+   "lo": 33.0,
+   "hi": 46.9,
+   "mirrored": false
+  },
+  {
+   "name": "Anterior thalamic radiation",
+   "site": "atr-r",
+   "severed": 36,
+   "n": 94,
+   "pct": 38.3,
+   "lo": 31.9,
+   "hi": 46.8,
+   "mirrored": false
+  },
+  {
+   "name": "Corticostriatal, superior",
+   "site": "cstrs-r",
+   "severed": 80,
+   "n": 224,
+   "pct": 35.7,
+   "lo": 31.7,
+   "hi": 40.6,
+   "mirrored": false
+  },
+  {
+   "name": "Cingulum, frontal-parahippocampal",
+   "site": "",
+   "severed": 8,
+   "n": 23,
+   "pct": 34.8,
+   "lo": 21.7,
+   "hi": 34.8,
+   "mirrored": false
+  },
+  {
+   "name": "Dentato-rubro-thalamic (uncrossed)",
+   "site": "",
+   "severed": 83,
+   "n": 242,
+   "pct": 34.3,
+   "lo": 29.8,
+   "hi": 38.8,
+   "mirrored": true
+  },
+  {
+   "name": "Cingulum, frontal-parietal",
+   "site": "cingfp-r",
+   "severed": 38,
+   "n": 121,
+   "pct": 31.4,
+   "lo": 24.8,
+   "hi": 35.5,
+   "mirrored": false
+  },
+  {
+   "name": "Superior thalamic radiation",
+   "site": "str-r",
+   "severed": 51,
+   "n": 171,
+   "pct": 29.8,
+   "lo": 24.0,
+   "hi": 32.7,
+   "mirrored": false
+  },
+  {
+   "name": "Arcuate fasciculus",
+   "site": "af-r",
+   "severed": 86,
+   "n": 333,
+   "pct": 25.8,
+   "lo": 20.7,
+   "hi": 35.1,
+   "mirrored": true
+  },
+  {
+   "name": "Forceps minor (callosum)",
+   "site": "fmin",
+   "severed": 24,
+   "n": 100,
+   "pct": 24.0,
+   "lo": 17.0,
+   "hi": 31.0,
+   "mirrored": false
+  },
+  {
+   "name": "Callosal body",
+   "site": "",
+   "severed": 63,
+   "n": 400,
+   "pct": 15.8,
+   "lo": 13.2,
+   "hi": 18.2,
+   "mirrored": false
+  }
+ ],
+ "networks": [
+  {
+   "id": "dan",
+   "severity": "Substantial",
+   "severed": 308,
+   "n": 798,
+   "pct": 38.6,
+   "lo": 30.6,
+   "hi": 45.5,
+   "gray": 11.9
+  },
+  {
+   "id": "cen",
+   "severity": "Substantial",
+   "severed": 455,
+   "n": 1192,
+   "pct": 38.2,
+   "lo": 30.5,
+   "hi": 44.3,
+   "gray": 9.0
+  },
+  {
+   "id": "motor",
+   "severity": "Moderate",
+   "severed": 263,
+   "n": 927,
+   "pct": 28.4,
+   "lo": 24.6,
+   "hi": 33.5,
+   "gray": 6.6
+  },
+  {
+   "id": "dmn",
+   "severity": "Moderate",
+   "severed": 98,
+   "n": 392,
+   "pct": 25.0,
+   "lo": 19.6,
+   "hi": 29.8,
+   "gray": 0.8
+  },
+  {
+   "id": "sn",
+   "severity": "Moderate",
+   "severed": 133,
+   "n": 606,
+   "pct": 21.9,
+   "lo": 17.5,
+   "hi": 26.1,
+   "gray": 0.0
+  },
+  {
+   "id": "language",
+   "severity": "Slight",
+   "severed": 166,
+   "n": 2153,
+   "pct": 7.7,
+   "lo": 6.5,
+   "hi": 9.8,
+   "gray": 0.3
+  },
+  {
+   "id": "limbic",
+   "severity": "None",
+   "severed": 0,
+   "n": 310,
+   "pct": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "gray": 0.0
+  },
+  {
+   "id": "ventral",
+   "severity": "None",
+   "severed": 0,
+   "n": 2084,
+   "pct": 0.0,
+   "lo": 0.0,
+   "hi": 0.6,
+   "gray": 0.3
+  }
+ ],
+ "yeo": {
+  "Visual": 0.0,
+  "Somatomotor": 0.0,
+  "Dorsal attention": 0.0,
+  "Salience/ventral attention": 5.7,
+  "Limbic": 0.0,
+  "Frontoparietal control": 18.0,
+  "Default mode": 10.9
+ }
+}
