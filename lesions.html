@@ -13,6 +13,8 @@
   .shotfig { margin: 0; border: 1px solid rgba(0,0,0,.12); border-radius: 16px; overflow: hidden; background: #080a11; }
   .shotfig img { width: 100%; height: auto; }
   .shotfig figcaption { padding: 13px 18px 15px; font-size: .84rem; color: #b6bfcd; }
+  .shotfig a { display: block; position: relative; } .shotfig .tap { position: absolute; right: 14px; top: 14px; background: rgba(8,10,17,.78); color: #fff; font-size: .8rem; font-weight: 700; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.28); }
+  .shotfig a:hover .tap, .shotfig a:focus-visible .tap { background: #ff3a1f; }
   .two > * { min-width: 0; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
   @media (max-width: 940px) { .two { grid-template-columns: 1fr; } }
@@ -116,8 +118,8 @@
 </div></section>
 
 <section class="section light" id="example"><div class="wrap two">
-  <figure class="shotfig"><img src="assets/img/lesion-example.webp" width="1120" height="800" alt="Glass brain seen from the front right. A yellow lesion fills the upper right frontal lobe, and red streamlines run from it toward the parietal lobe, the deep nuclei and the other hemisphere.">
-    <figcaption>The mapped example in yellow. Red lines are the fibers it severs, in the tracts this site shows.</figcaption></figure>
+  <figure class="shotfig"><a href="brain.html?impact=lesion-example&view=right" aria-label="Open the lesion in 3D with every area and tract it touches"><img src="assets/img/lesion-example.webp" width="1120" height="800" alt="Glass brain seen from the front right. A yellow lesion fills the upper right frontal lobe, and red streamlines run from it toward the parietal lobe, the deep nuclei and the other hemisphere."><span class="tap">Open in 3D &rarr;</span></a>
+    <figcaption>The mapped example in yellow. Red lines are fibers it severs. Click to open it in 3D with every area and tract it touches, shown in red.</figcaption></figure>
   <div>
     <span class="eyebrow">A modern example</span>
     <h2 class="sec">One focal, right-sided lesion</h2>
@@ -128,7 +130,7 @@
       streamlines, <span data-v="sev">&mdash;</span> run through it, across <span data-v="tracts">&mdash;</span> tracts. The right
       caudate nucleus loses no tissue at all, and close to half of its streamlines.</p>
     <p class="lead" style="margin-top:16px">Compare it with Ruth Inglis: same side, far smaller. Would you expect the same trouble with supper?</p>
-    <div class="cta"><a class="btn btn-primary" href="brain.html?lesion=lesion-example,severed&view=right">Open it in 3D <span class="arr">&rarr;</span></a></div>
+    <div class="cta"><a class="btn btn-primary" href="brain.html?impact=lesion-example&view=right">Open it in 3D <span class="arr">&rarr;</span></a></div>
   </div>
 </div></section>
 
@@ -204,6 +206,6 @@
     </div>
   </div>
 </footer>
-<script type="module" src="assets/js/lesions.js"></script>
+<script type="module" src="assets/js/lesions.js?v=20261231"></script>
 </body>
 </html>

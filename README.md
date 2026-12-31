@@ -185,6 +185,7 @@ If you add a new kind of atlas object, give it `ATLAS_ORDER` and the same
 brain.html?region=ba9-l,ba9-r      one or more region ids
 brain.html?tract=af-l,slf2-l       one or more tract ids
 brain.html?network=cen             a whole network: its regions and tracts
+brain.html?impact=lesion-example   the lesion with every area and tract it touches, in red
 brain.html?lesion=lesion-example,severed   the lesion example and the streamlines it cuts
 brain.html?...&view=right          left, right, front, back, top or bottom
 ```
@@ -207,6 +208,13 @@ territory pictures are `assets/img/lesion-<key>.webp`, captured from the 3D view
 `severed.lines.gz` the streamline format; both are registered under `lesions` in `index.json`, so they
 load through `atlas.add('lesion', id)` with the same `ATLAS_ORDER` and depth rule as everything else.
 `lesion-example.json` holds the numbers the page prints.
+
+`hits` on the lesion's entry in `index.json` lists what `?impact=` opens: six Brodmann areas and all 16 tracts.
+Ten of those tracts are ordinary site tracts. The other six (`slf1-r`, `drt-crossed`, `drt-r`, `reticular-r`,
+`cingfph-r`, `cc-body`) exist only here and are marked `hidden`, so they stay out of the browse lists.
+
+When `atlas.js`, `brain3d.js` or `lesions.js` changes, change the `?v=` after its name in `brain.html`,
+`brain3d.js` and `lesions.html`. That makes browsers fetch the new file instead of reusing an old one.
 
 Those numbers follow the method of the Lesion Quantification Toolkit (Griffis et al., 2021), rewritten in
 Python on this atlas. A region's score is the share of its voxels inside the lesion; a tract's score is the

@@ -11,7 +11,7 @@
  * White matter tracts and individual regions are deliberately not loaded yet.
  */
 import * as THREE from '../vendor/three-0.160.1/three.module.min.js';
-import { createAtlas } from './atlas.js';
+import { createAtlas } from './atlas.js?v=20261231';
 
 const BASE = 'data/brain-3d/';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -468,7 +468,7 @@ async function buildBrowse() {
     const c = $('c-networks'); if (c) c.textContent = ix.networks.length;
   }
 
-  fillList('br-lesions', (ix.lesions || []).map(l => ({ name: l.name, sides: [l] })), 'lesion', 'c-lesions');
+  fillList('br-lesions', (ix.lesions || []).filter(l => !l.hidden).map(l => ({ name: l.name, sides: [l] })), 'lesion', 'c-lesions');
 
   const body = $('browse-body');
   if (body) body.addEventListener('click', onBrowseClick);
@@ -479,6 +479,14 @@ async function buildBrowse() {
     tg.title = closed ? 'Show the lists' : 'Hide the lists';
   });
   syncBrowse();
+}
+
+/* A lesion opens with every area and tract it touches, in red. */
+const impacts = new Map();                      // lesion id -> how to undo it
+async function openImpact(id) {
+  dimBrain();
+  impacts.set(id, await atlas.addImpact(id));
+  fitVisible();
 }
 
 async function onBrowseClick(e) {
@@ -498,6 +506,10 @@ async function onBrowseClick(e) {
         netKeys.set(id, [...atlas.shown.keys()].filter(k => !before.has(k)));
         fitVisible();
       }
+    } else if (kind === 'lesion' && atlas.index.byLesion[id].hits) {
+      if (impacts.has(id)) { impacts.get(id)(); impacts.delete(id); }
+      else if (atlas.shown.has('lesion:' + id)) atlas.remove('lesion:' + id);
+      else await openImpact(id);
     } else {
       const key = kind + ':' + id;
       if (atlas.shown.has(key)) atlas.remove(key);
@@ -514,15 +526,18 @@ async function onBrowseClick(e) {
 function syncBrowse() {
   for (const [nid, keys] of [...netKeys])          // forget a network taken off from "Showing"
     if (!keys.some(k => atlas.shown.has(k))) netKeys.delete(nid);
+  for (const id of [...impacts.keys()])            // likewise a lesion removed by hand
+    if (!atlas.shown.has('lesion:' + id)) impacts.delete(id);
   for (const b of document.querySelectorAll('#browse-body .bb')) {
     const { kind, id } = b.dataset;
     const on = kind === 'network' ? netKeys.has(id) : atlas.shown.has(kind + ':' + id);
     b.classList.toggle('on', on);
-    b.style.background = on ? b.dataset.color : '';
+    const rec = atlas.shown.get(kind + ':' + id);
+    b.style.background = on ? (rec ? rec.color : b.dataset.color) : '';
   }
 }
 
-/** ?network=cen  ?region=ba9-l,ba9-r  ?tract=slf-l  ?lesion=lesion-example  &view=right  — open straight into a view. */
+/** ?network=cen  ?region=ba9-l,ba9-r  ?tract=slf-l  ?lesion=lesion-example  ?impact=lesion-example (with all it touches, in red)  &view=right  — open straight into a view. */
 async function openFromURL() {
   const q = new URLSearchParams(location.search);
   const list = k => (q.get(k) || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -531,6 +546,7 @@ async function openFromURL() {
   for (const id of list('region')) jobs.push(atlas.add('region', id));
   for (const id of list('tract')) jobs.push(atlas.add('tract', id));
   for (const id of list('bundle')) jobs.push(atlas.add('bundle', id));
+  for (const id of list('impact')) jobs.push(openImpact(id));
   for (const id of list('lesion')) jobs.push(atlas.add('lesion', id));
   if (!jobs.length) return;
   dimBrain();

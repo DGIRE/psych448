@@ -164,7 +164,8 @@
    "pct": 80.7,
    "lo": 71.6,
    "hi": 90.8,
-   "mirrored": false
+   "mirrored": false,
+   "extra": "slf1-r"
   },
   {
    "name": "SLF II",
@@ -184,7 +185,8 @@
    "pct": 66.7,
    "lo": 57.4,
    "hi": 79.6,
-   "mirrored": false
+   "mirrored": false,
+   "extra": "drt-crossed"
   },
   {
    "name": "Reticular tract",
@@ -194,7 +196,8 @@
    "pct": 63.8,
    "lo": 49.1,
    "hi": 67.0,
-   "mirrored": true
+   "mirrored": true,
+   "extra": "reticular-r"
   },
   {
    "name": "Corticopontine, frontal",
@@ -254,7 +257,8 @@
    "pct": 34.8,
    "lo": 21.7,
    "hi": 34.8,
-   "mirrored": false
+   "mirrored": false,
+   "extra": "cingfph-r"
   },
   {
    "name": "Dentato-rubro-thalamic (uncrossed)",
@@ -264,7 +268,8 @@
    "pct": 34.3,
    "lo": 29.8,
    "hi": 38.8,
-   "mirrored": true
+   "mirrored": true,
+   "extra": "drt-r"
   },
   {
    "name": "Cingulum, frontal-parietal",
@@ -314,7 +319,8 @@
    "pct": 15.8,
    "lo": 13.2,
    "hi": 18.2,
-   "mirrored": false
+   "mirrored": false,
+   "extra": "cc-body"
   }
  ],
  "networks": [

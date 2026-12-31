@@ -267,7 +267,7 @@ function render(D, ix) {
   el('regs').innerHTML = D.regions.slice().sort((a, b) => b.lost - a.lost).map(r => `<tr><td><b>${esc(nm(R[r.id]))}</b></td>
       <td>${r.removed ? r.removed.toFixed(1) + '%' : 'none'}</td><td>${bar(r.lost, 0, 0, '#2f6db5')}<span class="num">${Math.round(r.lost)}%</span></td></tr>`).join('');
 
-  el('trs').innerHTML = D.tracts.map(t => `<tr><td>${t.site ? `<a class="tlink" href="brain.html?tract=${t.site}&lesion=lesion-example&view=right"><b>${esc(t.name)}</b></a>` : `<b>${esc(t.name)}</b>`}${t.mirrored ? ' <span title="Mirror image of the left tract">◇</span>' : ''}</td>
+  el('trs').innerHTML = D.tracts.map(t => `<tr><td>${t.site || t.extra ? `<a class="tlink" href="brain.html?${t.site ? 'tract=' + t.site + '&lesion=lesion-example' : 'lesion=lesion-example,' + t.extra}&view=right"><b>${esc(t.name)}</b></a>` : `<b>${esc(t.name)}</b>`}${t.mirrored ? ' <span title="Mirror image of the left tract">◇</span>' : ''}</td>
       <td>${bar(t.pct, t.lo, t.hi, '#b8402f')}<span class="num">${Math.round(t.pct)}%</span></td><td>${t.severed} of ${t.n}</td></tr>`).join('');
 
   el('pred').innerHTML = PRED.map(p => `<tr><td><b>${esc(p.d)}</b><br><span class="ptag ${p.s}">${SLAB[p.s]}</span></td>
@@ -316,7 +316,7 @@ function literature() {
 (async function () {
   areas(); cases(); literature();
   try {
-    const get = async p => { const r = await fetch(p); if (!r.ok) throw new Error(p + ': HTTP ' + r.status); return r.json(); };
+    const get = async p => { const r = await fetch(p, { cache: 'no-cache' }); if (!r.ok) throw new Error(p + ': HTTP ' + r.status); return r.json(); };
     const [D, ix] = await Promise.all([get('data/atlas/lesions/lesion-example.json'), get('data/atlas/index.json')]);
     render(D, ix);
   } catch (e) {

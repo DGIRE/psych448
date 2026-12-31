@@ -121,7 +121,7 @@ export function createAtlas(ctx) {
 
   async function ready() {
     if (!index) {
-      index = await (await fetch(BASE + 'index.json')).json();
+      index = await (await fetch(BASE + 'index.json', { cache: 'no-cache' })).json();
       index.byRegion = Object.fromEntries(index.regions.map(r => [r.id, r]));
       index.byTract = Object.fromEntries(index.tracts.map(t => [t.id, t]));
       index.byNetwork = Object.fromEntries(index.networks.map(n => [n.id, n]));
@@ -195,6 +195,15 @@ export function createAtlas(ctx) {
     return rec;
   }
 
+  function recolor(key, color) {
+    const r = shown.get(key);
+    if (!r || !color) return;
+    r.obj.material.color.set(color);
+    r.color = color;
+    invalidate();
+    onChange && onChange();
+  }
+
   function remove(key) {
     const r = shown.get(key);
     if (!r) return;
@@ -243,5 +252,33 @@ export function createAtlas(ctx) {
     return n;
   }
 
-  return { ready, add, remove, setOpacity, clear, addNetwork, shown, get index() { return index; } };
+  /**
+   * A lesion with everything it touches: the areas it removes tissue from and every tract it
+   * cuts, all red, listed under `hits` in index.json. The areas are glass so the lesion stays
+   * visible inside them. Returns an undo, which also gives earlier items their color back.
+   */
+  const HIT = { region: { color: '#d81f26', opacity: 0.3 }, line: { color: '#ff3a30', opacity: 0.55 } };
+  async function addImpact(id) {
+    await ready();
+    const L = index.byLesion[id];
+    if (!L) throw new Error('unknown lesion "' + id + '"');
+    status && status('Loading the lesion and what it touches\u2026');
+    const mine = [], before = [];
+    const jobs = ['lesion:' + id, ...(L.hits || [])].map(async key => {
+      const [kind, item] = key.split(':'), look = kind === 'region' ? HIT.region : HIT.line;
+      const old = shown.get(key);
+      if (key === 'lesion:' + id) { if (!old) { mine.push(key); await add(kind, item); } return; }
+      if (old) { before.push([key, old.color, old.opacity]); recolor(key, look.color); setOpacity(key, look.opacity); return; }
+      mine.push(key);
+      await add(kind, item, look);
+    });
+    const bad = (await Promise.allSettled(jobs)).filter(o => o.status === 'rejected');
+    status && status(bad.length ? bad.length + ' part(s) of the lesion view did not load' : '');
+    return () => {
+      for (const k of mine) remove(k);
+      for (const [k, c, o] of before) { recolor(k, c); setOpacity(k, o); }
+    };
+  }
+
+  return { ready, add, addImpact, remove, setOpacity, clear, addNetwork, shown, get index() { return index; } };
 }
