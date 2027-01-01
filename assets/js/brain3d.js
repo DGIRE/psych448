@@ -12,6 +12,7 @@
  */
 import * as THREE from '../vendor/three-0.160.1/three.module.min.js';
 import { createAtlas } from './atlas.js?v=20261231';
+import { createGraph3D } from './graph3d.js?v=20270101';
 
 const BASE = 'data/brain-3d/';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -311,6 +312,8 @@ function fitVisible(force = false) {
 }
 
 /* ------------------------------------------------------------ render loop */
+let graph = null;                                         // the nodes and edges layer, made below
+
 function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h) return;
@@ -329,6 +332,7 @@ new ResizeObserver(resize).observe(canvas);
   if (!needsRender) return;
   needsRender = false;
   renderer.render(scene, camera);
+  if (graph) graph.follow();
 })();
 
 /* --------------------------------------------------------------- the UI */
@@ -366,6 +370,7 @@ function buildPanel() {
   $('toggle').addEventListener('click', () => {
     const p = $('panel'); const open = p.classList.toggle('closed');
     $('toggle').setAttribute('aria-expanded', String(!open));
+    if (!open && innerWidth < 760) foldBrowse(true);          // a phone has room for one panel at a time
   });
 }
 
@@ -407,6 +412,30 @@ function drawShown() {
   syncBrowse();
 }
 
+/* --------------------------------------------------- nodes and edges */
+graph = createGraph3D({ root, camera, canvas, invalidate, tip: $('tip'), legend: $('graph-key') });
+
+function syncGraph() {
+  $('on-graph').checked = graph.state.on;
+  $('graph-opts').hidden = !graph.state.on;
+  for (const s of document.querySelectorAll('[data-g]')) s.value = graph.set[s.dataset.g];
+}
+async function showGraph(on) {
+  if (on) dimBrain();
+  try { await graph.toggle(on); }
+  catch (e) { await graph.toggle(false); status('Could not load the nodes and edges. ' + e.message); }
+  syncGraph();
+}
+function buildGraphMenu() {
+  for (const s of document.querySelectorAll('[data-g]')) {
+    for (const [v, t] of graph.MENUS[s.dataset.g]) s.add(new Option(t, v));
+    s.addEventListener('change', () => graph.choose(s.dataset.g, s.value));
+  }
+  $('on-graph').addEventListener('change', e => showGraph(e.target.checked));
+  $('op-graph').addEventListener('input', e => graph.setOpacity(e.target.value / 100));
+  syncGraph();
+}
+
 /* ------------------------------------------------- browse: one list per kind
    Each category gets its own scrolling list on the right. A click on L or R
    puts that item on the brain; a second click takes it off again. */
@@ -445,6 +474,14 @@ function fillList(id, rows, kind, countId) {
   const c = $(countId); if (c) c.textContent = rows.length;
 }
 
+function foldBrowse(closed) {
+  const tg = $('browse-toggle');
+  $('browse').classList.toggle('closed', closed);
+  $('browse').style.flex = closed ? 'none' : '';
+  tg.setAttribute('aria-expanded', String(!closed));
+  tg.title = closed ? 'Show the lists' : 'Hide the lists';
+}
+
 async function buildBrowse() {
   let ix;
   try { ix = await atlas.ready(); }
@@ -473,11 +510,7 @@ async function buildBrowse() {
   const body = $('browse-body');
   if (body) body.addEventListener('click', onBrowseClick);
   const tg = $('browse-toggle');
-  if (tg) tg.addEventListener('click', () => {
-    const box = $('browse'), closed = box.classList.toggle('closed');
-    tg.setAttribute('aria-expanded', String(!closed));
-    tg.title = closed ? 'Show the lists' : 'Hide the lists';
-  });
+  if (tg) tg.addEventListener('click', () => foldBrowse(!$('browse').classList.contains('closed')));
   syncBrowse();
 }
 
@@ -537,11 +570,12 @@ function syncBrowse() {
   }
 }
 
-/** ?network=cen  ?region=ba9-l,ba9-r  ?tract=slf-l  ?lesion=lesion-example  ?impact=lesion-example (with all it touches, in red)  &view=right  — open straight into a view. */
+/** ?network=cen  ?region=ba9-l,ba9-r  ?tract=slf-l  ?lesion=lesion-example  ?impact=lesion-example (with all it touches, in red)  ?graph=degree  &view=right  — open straight into a view. */
 async function openFromURL() {
   const q = new URLSearchParams(location.search);
   const list = k => (q.get(k) || '').split(',').map(s => s.trim()).filter(Boolean);
   const jobs = [];
+  if (q.get('graph')) { graph.preset(q.get('graph')); jobs.push(showGraph(true)); if (innerWidth < 760) foldBrowse(true); }
   for (const id of list('network')) jobs.push(atlas.addNetwork(id));
   for (const id of list('region')) jobs.push(atlas.add('region', id));
   for (const id of list('tract')) jobs.push(atlas.add('tract', id));
@@ -601,6 +635,7 @@ async function load(id) {
     return;
   }
   buildPanel();
+  buildGraphMenu();
   place();
   await load('brain');
   fitVisible(true);

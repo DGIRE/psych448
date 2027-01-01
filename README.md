@@ -196,6 +196,35 @@ the right lists what is loaded.
 
 ---
 
+## The graph theory page and the "Nodes and edges" layer
+
+`graph.html` walks through the ideas of Lecture 11, first on the practice network and then on a
+brain. `brain.html` has the same brain graph as a 3D layer, under **Layers**.
+
+| File | What it does |
+|---|---|
+| `data/atlas/graph.json` | 82 nodes, 492 edges and every measure, worked out ahead of time |
+| `assets/js/graph-data.js` | Loads the graph. Names each measure, and turns it into a size and a color |
+| `assets/js/graph3d.js` | The 3D layer: two instanced meshes, four menus, labels |
+| `assets/js/graph.js` | The page. Works out the practice network's numbers live |
+| `tools/build_graph.py` | Builds `graph.json`. Needs `numpy` and `networkx` |
+
+**Where the graph comes from.** The ENIGMA Toolbox structural connectome (Larivière et al., 2021),
+an average of Human Connectome Project scans with 68 cortical and 14 subcortical regions. The 492
+strongest connections are kept, 12 per region on average. This is the graph on the Lecture 11
+slides, and the build script stops if any region's degree or betweenness differs from the slides.
+It is **not** the site's own tractogram and its regions are **not** the Brodmann areas.
+
+**How each measure is worked out.** Paths count steps, so edge strength plays no part in
+betweenness, closeness or efficiency. Strength is the toolbox's log-scaled weight, stretched to
+0 to 1. Groups are the best of 3,000 Louvain runs (modularity 0.415), and repeat runs move a few
+regions. Group mixing is the participation coefficient. Rich-club membership and hub types are
+taken from van den Heuvel and Sporns (2011), not computed here.
+
+**Opening the layer from a link.** `brain.html?graph=NAME`, where NAME is `plain`, `degree`,
+`betweenness`, `club`, `hubs`, `groups` or `frontal`. Or give five choices joined by dots: node
+size, node color, edge size, edge color, edges shown, as in `?graph=degree.group.strength.mixing.all`.
+
 ## The Lesion Studies page (`lesions.html`)
 
 The page covers frontal lesions in general: six territories, single cases, debates, one mapped example and a

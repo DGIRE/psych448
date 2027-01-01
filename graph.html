@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph theory · PSYCH 448</title>
+<meta name="description" content="Nodes, edges, degree, betweenness and hubs, first on a practice network and then on a human brain.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  /* A picture that stays put while the steps scroll past it. */
+  .walk { padding: 70px 0 30px; border-top: 1px solid var(--line-soft); }
+  .walk-head { max-width: 760px; }
+  .walk-head h2 { margin-top: 12px; }
+  .walk-head .lead { margin-top: 14px; }
+  .scrolly { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 54px; margin-top: 20px; }
+  .fig { order: 2; position: sticky; top: calc(var(--nav-h) + 16px); height: calc(100vh - var(--nav-h) - 32px); max-height: 760px; display: flex; flex-direction: column; }
+  .fig svg { flex: 1 1 auto; min-height: 0; width: 100%; display: block; }
+  .fig .cap { flex: none; min-height: 2.9em; font-size: .9rem; line-height: 1.45; color: #c3cad7; text-align: center; padding-top: 8px; }
+  .fig .cap b { color: #fff; }
+  .fig .key { flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px 14px; min-height: 22px; font-size: .78rem; color: var(--muted); }
+  .key i { display: inline-block; width: 90px; height: 8px; border-radius: 4px; vertical-align: middle; margin: 0 7px; }
+  .key b { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .step { min-height: 78vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 15px; opacity: .32; transition: opacity .3s var(--ease); }
+  .step.on { opacity: 1; }
+  .step:first-child { min-height: 64vh; }
+  .step h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+  .step p { color: #b6bfce; max-width: 46ch; }
+  .step p b { color: #fff; }
+  .step .n { font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .step .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .step .try { border-left: 2px solid var(--accent); padding-left: 13px; font-size: .94rem; }
+  .step ol.top { margin: 0; padding: 0; list-style: none; width: 100%; max-width: 380px; }
+  .step ol.top li { display: grid; grid-template-columns: 170px 1fr 46px; gap: 10px; align-items: center; font-size: .88rem; color: #d3d9e4; padding: 3px 0; cursor: default; }
+  .step ol.top u { display: block; height: 8px; border-radius: 0 4px 4px 0; text-decoration: none; }
+  .step ol.top span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .nums { display: flex; gap: 30px; flex-wrap: wrap; }
+  .nums div { display: flex; flex-direction: column; }
+  .nums b { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .nums span { font-size: .8rem; color: var(--muted); max-width: 17ch; line-height: 1.35; margin-top: 3px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 400px; }
+  .pair figure { margin: 0; } .pair img { width: 100%; height: auto; border-radius: 10px; background: #06070c; }
+  .pair figcaption { font-size: .8rem; color: var(--muted); margin-top: 6px; }
+  .mini { width: 100%; max-width: 380px; }
+  svg text { font-family: Inter, sans-serif; }
+  .nd { transition: r .45s var(--ease), fill .45s var(--ease), opacity .35s; }
+  .ed { transition: stroke .35s, stroke-width .35s, opacity .35s; }
+  .can .nd { cursor: pointer; }
+  .nt { pointer-events: none; font-weight: 800; text-anchor: middle; dominant-baseline: central; transition: opacity .3s; }
+  .chip:disabled { opacity: .45; }
+  @media (max-width: 860px) {
+    .scrolly { display: block; }
+    .fig { z-index: 2; top: var(--nav-h); height: 48vh; background: var(--bg); margin: 0 -28px; padding: 6px 14px 8px; border-bottom: 1px solid var(--line-soft); }
+    .fig .cap { font-size: .8rem; min-height: 2.9em; } .fig .key { font-size: .7rem; }
+    .step, .step:first-child { min-height: 0; padding: 34px 0 44px; opacity: 1; }
+    .step { scroll-margin-top: 52vh; }
+  }
+  .terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0 44px; margin-top: 30px; }
+  .terms div { padding: 15px 0; border-top: 1px solid rgba(0,0,0,.12); }
+  .terms dt { font-weight: 800; } .terms dd { margin: 3px 0 0; font-size: .92rem; color: #4b5361; }
+  .refs { font-size: .88rem; color: #4b5361; padding-left: 18px; display: grid; gap: 8px; margin: 16px 0 0; }
+  .refs a { text-decoration: underline; text-underline-offset: 2px; }
+</style>
+</head>
+<body data-page="graph">
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="code">PSYCH&nbsp;448</span><span class="sub">Frontal Cortex</span></a>
+    <nav>
+      <a href="brain.html">3D Brain</a>
+      <a href="regions.html">Regions</a>
+      <a href="tracts.html" class="hide-sm">Tracts</a>
+      <a href="networks.html">Networks</a>
+      <a href="graph.html" class="hide-sm" aria-current="page">Graph Theory</a>
+      <a href="lesions.html">Lesions</a>
+      <a href="atlas.html" class="hide-sm">Data</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-head"><div class="wrap">
+  <span class="eyebrow red">Dots and lines</span>
+  <h1>Graph theory</h1>
+  <p class="lead">A graph is a set of dots joined by lines. That is enough to ask which parts of a network
+    matter most. Start with the practice network from class, then ask the same questions of a brain.</p>
+  <div class="hero-cta" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:28px">
+    <a class="btn btn-primary" href="#practice">Start the walkthrough</a>
+    <a class="btn btn-ghost" href="brain.html?graph=degree">See it on the 3D brain</a>
+  </div>
+</div></section>
+
+<section class="walk" id="practice"><div class="wrap">
+  <div class="walk-head">
+    <span class="eyebrow">Part 1</span>
+    <h2>The practice network</h2>
+  </div>
+  <div class="scrolly">
+    <div class="fig"><svg id="toy" viewBox="0 0 640 540" role="img" aria-label="The practice network, 25 nodes and 54 edges"></svg><div class="key" id="toy-key"></div><p class="cap" id="toy-cap" aria-live="polite"></p></div>
+    <div class="steps">
+      <div class="step" data-s="nodes"><span class="n">Nodes</span><h3>Start with the dots</h3>
+        <p>Each dot is a <b>node</b>. A node can be a person, an airport or a part of the brain. This network has 25 of them.</p></div>
+      <div class="step" data-s="edges"><span class="n">Edges</span><h3>Join them with lines</h3>
+        <p>Each line is an <b>edge</b>. It says that two nodes are connected. This network has 54. The lines have no arrows, so each one works in both directions.</p>
+        <p class="try">Click a node to see only its edges.</p></div>
+      <div class="step" data-s="degree"><span class="n">Degree</span><h3>Count the lines</h3>
+        <p>The <b>degree</b> of a node is its number of edges. It is the simplest way to ask how important a node is.</p>
+        <p class="try">Find the white node, then click it and count its edges.</p></div>
+      <div class="step" data-s="path"><span class="n">Shortest path</span><h3>Get from here to there</h3>
+        <p>The <b>shortest path</b> between two nodes is the route with the fewest edges. Two nodes here are 3.6 steps apart on average.</p>
+        <p class="try">Click any two nodes.</p></div>
+      <div class="step" data-s="between"><span class="n">Betweenness</span><h3>Watch the traffic</h3>
+        <p>Now take the shortest path between every pair of nodes. <b>Betweenness</b> is the share of those paths that pass through a node on the way to somewhere else.</p>
+        <div class="acts"><button class="chip" id="run" aria-pressed="true">Send the traffic again</button></div></div>
+      <div class="step" data-s="hub"><span class="n">Hub</span><h3>So which one is the hub?</h3>
+        <p>A <b>hub</b> is a node that matters more than most. But the winner depends on the question. The node with the most edges is not the node on the most routes.</p>
+        <div class="acts" id="hubpick"><button class="chip" data-m="degree" aria-pressed="true">By degree</button><button class="chip" data-m="betweenness" aria-pressed="false">By betweenness</button></div></div>
+      <div class="step" data-s="lose"><span class="n">Losing a hub</span><h3>Take a node away</h3>
+        <p>Remove a node and its edges go too. Some losses only thin the network out. Others cut it in two.</p>
+        <p class="try">Click nodes to remove them. Try the degree winner, reset, then try the betweenness winner.</p>
+        <div class="acts"><button class="chip" id="cut-d">Remove the degree winner</button><button class="chip" id="cut-b">Remove the betweenness winner</button><button class="chip" id="cut-r">Reset</button></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="walk" id="brain"><div class="wrap">
+  <div class="walk-head">
+    <span class="eyebrow">Part 2</span>
+    <h2>The brain as a graph</h2>
+    <p class="lead">You are looking down on a human brain, with the front at the top. The left side of the brain is on the left.</p>
+  </div>
+  <div class="scrolly">
+    <div class="fig"><svg id="map" viewBox="-80 -82 160 196" role="img" aria-label="The brain from above as 82 nodes and 492 edges"></svg><div class="key" id="map-key"></div><p class="cap" id="map-cap" aria-live="polite"></p></div>
+    <div class="steps">
+      <div class="step" data-s="make"><span class="n">From fibers to edges</span><h3>Turn a scan into a graph</h3>
+        <p>A diffusion scan traces likely fiber paths. Divide the brain into regions, and each region becomes a node. If fibers seem to join two regions, draw an edge.</p>
+        <div class="pair"><figure><img src="assets/img/graph/fibers.webp" alt="Brain from above, filled with traced fiber paths" width="460" height="540" loading="lazy"><figcaption>1. Trace the fibers</figcaption></figure>
+          <figure><img src="assets/img/graph/regions.webp" alt="Brain from above, with its surface divided into colored regions" width="460" height="540" loading="lazy"><figcaption>2. Mark the regions</figcaption></figure></div>
+        <div class="nums"><div><b>82</b><span>regions</span></div><div><b>492</b><span>edges</span></div><div><b>2.3</b><span>steps between two regions, on average</span></div></div></div>
+      <div class="step" data-s="table"><span class="n">Connection table</span><h3>Write it as a table</h3>
+        <p>Every region gets a row and a column. A filled square means there is an edge, and a paler square means a stronger one. The gold row is the right superior frontal region. Count its squares and you have its degree: <b>31</b>.</p>
+        <p class="try">Point at any row to pick another region.</p></div>
+      <div class="step" data-s="degree"><span class="n">Degree in the brain</span><h3>Which region has the most edges?</h3>
+        <p>Bigger and whiter means more edges. The top two are a matching pair in the frontal lobe.</p>
+        <ol class="top" data-top="degree"></ol><a class="arrow-link" href="brain.html?graph=degree">Open in 3D <span class="circle">&rarr;</span></a></div>
+      <div class="step" data-s="betweenness"><span class="n">Betweenness in the brain</span><h3>Which region is on the most routes?</h3>
+        <p>The superior frontal regions are still near the top, but the gaps are much wider. Most regions carry almost no through traffic.</p>
+        <ol class="top" data-top="betweenness"></ol><a class="arrow-link" href="brain.html?graph=betweenness">Open in 3D <span class="circle">&rarr;</span></a></div>
+      <div class="step" data-s="club"><span class="n">Rich club</span><h3>Hubs that link to each other</h3>
+        <p>The brain's hubs are also tightly linked to one another, like a group of major airports. This is the <b>rich club</b>. It has 12 members, six on each side.</p>
+        <div class="nums"><div><b>89%</b><span>of shortest routes between other regions pass through the club</span></div><div><b>32%</b><span>for 12 regions picked at random</span></div></div>
+        <p class="small">Members and percentages are from van den Heuvel and Sporns (2011).</p>
+        <a class="arrow-link" href="brain.html?graph=club">Open in 3D <span class="circle">&rarr;</span></a></div>
+      <div class="step" data-s="hubs"><span class="n">Two kinds of hub</span><h3>Inside a group, or between groups</h3>
+        <svg class="mini" id="mini" viewBox="0 0 380 190" role="img" aria-label="Two groups of five nodes joined by one connector node"></svg>
+        <p>Networks often fall into groups, with many edges inside and few between. A <b style="color:#ffe04a">provincial hub</b> serves its own group. A <b style="color:#ff6a55">connector hub</b> joins different groups.</p>
+        <a class="arrow-link" href="brain.html?graph=hubs">Open in 3D <span class="circle">&rarr;</span></a></div>
+      <div class="step" data-s="lose"><span class="n">Strength or weak point?</span><h3>Lose a hub</h3>
+        <p><b>Global efficiency</b> measures how easily every region can reach every other. Remove regions and watch it fall.</p>
+        <div class="acts"><button class="chip" id="b-sf">Superior frontal pair</button><button class="chip" id="b-rand">Random pair</button><button class="chip" id="b-reset">Reset</button></div>
+        <div class="nums" id="loss"></div>
+        <svg class="mini" id="attack" viewBox="0 0 380 210" role="img" aria-label="Efficiency lost as regions are removed, busiest first against at random"></svg>
+        <p class="small">This is a model, not a patient. A real lesion also cuts fibers that only pass through, and a real brain can adapt.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="section light"><div class="wrap">
+  <div class="section-head"><div><span class="eyebrow">Keep these handy</span><h2>The words</h2></div></div>
+  <dl class="terms">
+    <div><dt>Node</dt><dd>A dot. In a brain graph, one region.</dd></div>
+    <div><dt>Edge</dt><dd>A line between two nodes. In a brain graph, a likely fiber connection.</dd></div>
+    <div><dt>Edge strength</dt><dd>How strong the scan's evidence for a connection is. It is not a count of axons.</dd></div>
+    <div><dt>Degree</dt><dd>How many edges a node has.</dd></div>
+    <div><dt>Shortest path</dt><dd>The route between two nodes that uses the fewest edges.</dd></div>
+    <div><dt>Betweenness</dt><dd>The share of shortest paths that pass through a node, or along an edge.</dd></div>
+    <div><dt>Closeness</dt><dd>How few steps a node is from all the others.</dd></div>
+    <div><dt>Clustering</dt><dd>How often a node's neighbors are also linked to each other.</dd></div>
+    <div><dt>Group</dt><dd>A set of nodes with many edges inside it and few leaving it. Also called a module.</dd></div>
+    <div><dt>Group mixing</dt><dd>How evenly a node's edges spread across groups. Papers call it the participation coefficient.</dd></div>
+    <div><dt>Hub</dt><dd>A node that matters more than most, by degree, betweenness or another measure.</dd></div>
+    <div><dt>Rich club</dt><dd>Hubs that are more tightly linked to each other than you would expect.</dd></div>
+    <div><dt>Global efficiency</dt><dd>How easily every node can reach every other. Shorter routes mean higher efficiency.</dd></div>
+  </dl>
+  <p class="note"><b>Read the brain graph with care.</b> An edge means that scans suggest fibers between two regions. It does not show
+    direction, and it can be wrong for some pairs. The graph is an average of healthy young adults, cut to the 492 strongest connections so that
+    each region has 12 on average. A different cutoff gives different numbers. The groups come from a computer search, and
+    repeat searches move a few regions. They are not the same as the <a href="networks.html" style="text-decoration:underline">named networks</a> on this site.</p>
+  <h3 style="margin-top:44px">Sources</h3>
+  <ul class="refs">
+    <li>van den Heuvel, M. P., &amp; Sporns, O. (2011). Rich-club organization of the human connectome. <i>Journal of Neuroscience, 31</i>, 15775–15786. <a href="https://doi.org/10.1523/JNEUROSCI.3539-11.2011">doi.org/10.1523/JNEUROSCI.3539-11.2011</a></li>
+    <li>van den Heuvel, M. P., &amp; Sporns, O. (2013). Network hubs in the human brain. <i>Trends in Cognitive Sciences, 17</i>, 683–696. <a href="https://doi.org/10.1016/j.tics.2013.09.012">doi.org/10.1016/j.tics.2013.09.012</a></li>
+    <li>Larivière, S., et al. (2021). The ENIGMA Toolbox. <i>Nature Methods, 18</i>, 698–700. <a href="https://doi.org/10.1038/s41592-021-01186-4">doi.org/10.1038/s41592-021-01186-4</a>. Source of the brain graph, built from Human Connectome Project scans.</li>
+  </ul>
+</div></section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <div style="font-weight:800;letter-spacing:-.02em;color:#fff">PSYCH 448 · Mysteries of the Frontal Cortex</div>
+      <div style="margin-top:7px">Department of Psychology, University of Washington · Winter 2027</div>
+    </div>
+    <div class="links">
+      <a href="brain.html">3D brain</a><a href="regions.html">Regions</a>
+      <a href="tracts.html">Tracts</a><a href="networks.html">Networks</a><a href="graph.html">Graph theory</a><a href="lesions.html">Lesions</a><a href="atlas.html">Data</a>
+    </div>
+  </div>
+</footer>
+<script type="module" src="assets/js/graph.js?v=20270101"></script>
+</body>
+</html>
