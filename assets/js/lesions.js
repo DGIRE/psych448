@@ -324,3 +324,10 @@ function literature() {
     m.textContent = 'The lesion data could not be loaded: ' + e.message; el('nets').appendChild(m);
   }
 })();
+
+/* The lists above change the page's length, so go to the linked section again once they are in. */
+if (location.hash) {
+  let at = 0;
+  const to = document.getElementById(location.hash.slice(1));
+  if (to) for (const wait of [0, 400]) addEventListener('load', () => setTimeout(() => { if (!wait || Math.abs(scrollY - at) < 2) { to.scrollIntoView({ behavior: 'instant' }); at = scrollY; } }, wait));
+}

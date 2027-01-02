@@ -196,6 +196,14 @@ the right lists what is loaded.
 
 ---
 
+## Links to and from Canvas
+
+Every page links to the Winter 2027 Canvas course (`canvas.uw.edu/courses/1950414`) in the menu and
+footer, and the landing page links to its syllabus. For a new term, search for `1950414` and replace
+the number. Canvas links back from its home page, and from its syllabus by class session:
+`lesions.html`, `lesions.html#people`, `brain.html?network=dmn`, `brain.html?network=cen`,
+`brain.html?tract=uf-l,uf-r` and `brain.html?graph=hubs`. Keep those addresses working.
+
 ## The graph theory page and the "Nodes and edges" layer
 
 `graph.html` walks through the ideas of Lecture 11, first on the practice network and then on a

@@ -298,3 +298,7 @@ table.data td { color: var(--muted); }
 .section.light table.data td { color: #4b5361; }
 table.data td b { color: #fff; font-weight: 700; }
 .section.light table.data td b { color: #10131b; }
+
+/* The Canvas link leaves the menu before it gets crowded; the footer always has it. */
+@media (max-width: 960px) { .nav nav a.hide-md { display: none; } }
+section[id] { scroll-margin-top: var(--nav-h); }
